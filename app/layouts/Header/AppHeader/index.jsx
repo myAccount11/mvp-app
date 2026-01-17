@@ -183,8 +183,10 @@ export function AppHeader() {
           {/* Language Switcher - Always show */}
           <LanguageSwitcher />
 
-          {/* Search Input - Always show */}
-          <SearchInput />
+          {/* Search Input - Desktop only, mobile shows in drawer */}
+          <div className="header-search-wrapper header-desktop-only">
+            <SearchInput />
+          </div>
 
           {/* Mobile: Burger Menu Button - Always show */}
           <Button
@@ -212,7 +214,7 @@ export function AppHeader() {
               </div>
             </Dropdown>
           ) : (
-            <Space size="small" className="header-auth-buttons">
+            <Space size="small" className="header-auth-buttons header-desktop-only">
               <Link to={getLocalizedPath("/login")}>
                 <Button type="text" className="header-auth-button">{t("common.signIn")}</Button>
               </Link>
@@ -246,6 +248,11 @@ export function AppHeader() {
         width={320}
       >
         <div className="mobile-menu-content">
+          {/* Mobile: Search Input */}
+          <div className="mobile-menu-section">
+            <SearchInput />
+          </div>
+
           {/* Mobile: Movies/TV Switcher */}
           <div className="mobile-menu-section">
             <div className="mobile-menu-label">{t("common.browse")}</div>
@@ -277,6 +284,25 @@ export function AppHeader() {
               ))}
             </nav>
           </div>
+
+          {/* Mobile: Auth Buttons (if not authenticated) */}
+          {!isAuthenticated && (
+            <div className="mobile-menu-section">
+              <div className="mobile-menu-label">{t("common.account")}</div>
+              <Space direction="vertical" size="small" style={{ width: "100%" }}>
+                <Link to={getLocalizedPath("/login")} onClick={handleMenuLinkClick}>
+                  <Button type="default" block className="mobile-menu-action-button">
+                    {t("common.signIn")}
+                  </Button>
+                </Link>
+                <Link to={getLocalizedPath("/signup")} onClick={handleMenuLinkClick}>
+                  <Button type="primary" block className="mobile-menu-action-button">
+                    {t("common.getStarted")}
+                  </Button>
+                </Link>
+              </Space>
+            </div>
+          )}
 
           {/* Mobile: User Section - Only show when authenticated */}
           {isAuthenticated && (
