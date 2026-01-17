@@ -142,7 +142,7 @@ export function AppHeader() {
       <Header className="app-header">
         {/* Logo */}
         <Link 
-          to={isAuthenticated ? getLocalizedPath("/movies/popular") : getLocalizedPath("/login")} 
+          to={getLocalizedPath("/movies/popular")} 
           className="header-logo-link"
         >
           <div className="header-logo-icon">
@@ -153,55 +153,46 @@ export function AppHeader() {
           </span>
         </Link>
 
-        {/* Desktop: Movies/TV Switcher and Navigation - Only show when authenticated */}
-        {isAuthenticated && (
-          <>
-            {/* Desktop: Movies/TV Switcher */}
-            <Segmented
-              value={currentType}
-              onChange={handleTypeSwitch}
-              options={[
-                { label: t("media.movies"), value: "movies" },
-                { label: t("media.tvSeries"), value: "tv" },
-              ]}
-              className="header-segmented header-desktop-only"
-            />
+        {/* Desktop: Movies/TV Switcher and Navigation - Always show */}
+        {/* Desktop: Movies/TV Switcher */}
+        <Segmented
+          value={currentType}
+          onChange={handleTypeSwitch}
+          options={[
+            { label: t("media.movies"), value: "movies" },
+            { label: t("media.tvSeries"), value: "tv" },
+          ]}
+          className="header-segmented header-desktop-only"
+        />
 
-            {/* Desktop: Navigation Menu */}
-            <nav className="header-nav header-desktop-only">
-              {menuItems.map((item) => (
-                <Link
-                  key={item.key}
-                  to={getLocalizedPath(item.path)}
-                  className={`header-nav-button ${currentCategory === item.key ? "header-nav-button-active" : ""}`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </>
-        )}
-
-        {/* Spacer when not authenticated */}
-        {!isAuthenticated && <div className="header-spacer header-desktop-only" />}
+        {/* Desktop: Navigation Menu */}
+        <nav className="header-nav header-desktop-only">
+          {menuItems.map((item) => (
+            <Link
+              key={item.key}
+              to={getLocalizedPath(item.path)}
+              className={`header-nav-button ${currentCategory === item.key ? "header-nav-button-active" : ""}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* Right side */}
         <div className="header-right">
           {/* Language Switcher - Always show */}
           <LanguageSwitcher />
 
-          {/* Search Input - Show when authenticated */}
-          {isAuthenticated && <SearchInput />}
+          {/* Search Input - Always show */}
+          <SearchInput />
 
-          {/* Mobile: Burger Menu Button - Only show when authenticated */}
-          {isAuthenticated && (
-            <Button
-              type="text"
-              icon={<MenuOutlined />}
-              className="header-mobile-menu-button header-mobile-only"
-              onClick={() => setMobileMenuOpen(true)}
-            />
-          )}
+          {/* Mobile: Burger Menu Button - Always show */}
+          <Button
+            type="text"
+            icon={<MenuOutlined />}
+            className="header-mobile-menu-button header-mobile-only"
+            onClick={() => setMobileMenuOpen(true)}
+          />
 
           {/* Desktop: User Menu or Auth Buttons */}
           {isAuthenticated ? (
@@ -233,62 +224,62 @@ export function AppHeader() {
         </div>
       </Header>
 
-      {/* Mobile Drawer Menu */}
-      {isAuthenticated && (
-        <Drawer
-          title={
-            <div className="mobile-drawer-header">
-              <div className="mobile-drawer-logo">
-                <div className="header-logo-icon">
-                  M
-                </div>
-                <span className="header-logo-text">
-                  MovieDB
-                </span>
+      {/* Mobile Drawer Menu - Always show */}
+      <Drawer
+        title={
+          <div className="mobile-drawer-header">
+            <div className="mobile-drawer-logo">
+              <div className="header-logo-icon">
+                M
               </div>
+              <span className="header-logo-text">
+                MovieDB
+              </span>
             </div>
-          }
-          placement="right"
-          onClose={() => setMobileMenuOpen(false)}
-          open={mobileMenuOpen}
-          className="mobile-menu-drawer"
-          closeIcon={<CloseOutlined />}
-          width={320}
-        >
-          <div className="mobile-menu-content">
-            {/* Mobile: Movies/TV Switcher */}
-            <div className="mobile-menu-section">
-              <div className="mobile-menu-label">{t("common.browse")}</div>
-              <Segmented
-                value={currentType}
-                onChange={handleTypeSwitch}
-                options={[
-                  { label: t("media.movies"), value: "movies" },
-                  { label: t("media.tvSeries"), value: "tv" },
-                ]}
-                block
-                className="mobile-menu-segmented"
-              />
-            </div>
+          </div>
+        }
+        placement="right"
+        onClose={() => setMobileMenuOpen(false)}
+        open={mobileMenuOpen}
+        className="mobile-menu-drawer"
+        closeIcon={<CloseOutlined />}
+        width={320}
+      >
+        <div className="mobile-menu-content">
+          {/* Mobile: Movies/TV Switcher */}
+          <div className="mobile-menu-section">
+            <div className="mobile-menu-label">{t("common.browse")}</div>
+            <Segmented
+              value={currentType}
+              onChange={handleTypeSwitch}
+              options={[
+                { label: t("media.movies"), value: "movies" },
+                { label: t("media.tvSeries"), value: "tv" },
+              ]}
+              block
+              className="mobile-menu-segmented"
+            />
+          </div>
 
-            {/* Mobile: Navigation Menu */}
-            <div className="mobile-menu-section">
-              <div className="mobile-menu-label">{t("common.categories")}</div>
-              <nav className="mobile-menu-nav">
-                {menuItems.map((item) => (
-                  <Link
-                    key={item.key}
-                    to={getLocalizedPath(item.path)}
-                    onClick={handleMenuLinkClick}
-                    className={`mobile-menu-item ${currentCategory === item.key ? "mobile-menu-item-active" : ""}`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-            </div>
+          {/* Mobile: Navigation Menu */}
+          <div className="mobile-menu-section">
+            <div className="mobile-menu-label">{t("common.categories")}</div>
+            <nav className="mobile-menu-nav">
+              {menuItems.map((item) => (
+                <Link
+                  key={item.key}
+                  to={getLocalizedPath(item.path)}
+                  onClick={handleMenuLinkClick}
+                  className={`mobile-menu-item ${currentCategory === item.key ? "mobile-menu-item-active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-            {/* Mobile: User Section */}
+          {/* Mobile: User Section - Only show when authenticated */}
+          {isAuthenticated && (
             <div className="mobile-menu-section mobile-menu-user-section">
               <div className="mobile-menu-label">{t("common.account")}</div>
               <div className="mobile-menu-user-info">
@@ -311,9 +302,9 @@ export function AppHeader() {
                 </Button>
               </div>
             </div>
-          </div>
-        </Drawer>
-      )}
+          )}
+        </div>
+      </Drawer>
     </>
   );
 }

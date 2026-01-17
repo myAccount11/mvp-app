@@ -9,7 +9,7 @@ const { Title, Text } = Typography;
 
 /**
  * MovieList - Reusable component for displaying paginated lists of movies/TV shows
- * 
+ *
  * @param {string} title - Page title
  * @param {string} subtitle - Page subtitle
  * @param {Function} useQueryHook - RTK Query hook function (e.g., useGetPopularMoviesQuery)
@@ -23,7 +23,7 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
   // so different languages will get different cache entries and auto-refetch
   const { data, isLoading, error, isFetching } = useQueryHook(currentPage);
   const listContainerRef = useRef(null);
-  
+
   // Note: Language change refetching is handled globally by LanguageChangeRefetcher
   // No need to manually refetch here
 
@@ -42,14 +42,14 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
           const element = listContainerRef.current;
           const elementTop = element.offsetTop;
           const offsetPosition = elementTop - headerOffset;
-          
+
           window.scrollTo({
             top: Math.max(0, offsetPosition), // Ensure we don't scroll to negative position
             behavior: "smooth"
           });
         }
       }, 100);
-      
+
       setShouldScroll(false); // Reset scroll trigger
     }
   }, [shouldScroll, isLoading, isFetching, data]);
@@ -72,7 +72,7 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
   const totalResults = data?.total_results || 0;
 
   // Get translated subtitle
-  const translatedSubtitle = subtitle || 
+  const translatedSubtitle = subtitle ||
     `${totalResults.toLocaleString()} ${type === "movies" ? t("media.moviesAvailable") : t("media.tvSeriesAvailable")}`;
 
   return (
