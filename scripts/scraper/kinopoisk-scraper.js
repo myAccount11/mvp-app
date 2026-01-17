@@ -103,10 +103,32 @@ async function createPage(browser) {
 }
 
 /**
+ * Extracts ID from Kinopoisk detail page URL (film or series)
+ * @param {string} url - The URL to check
+ * @returns {string|null} - The extracted ID or null if pattern doesn't match
+ */
+function extractIdFromDetailUrl(url) {
+  // Match patterns like:
+  // https://www.kinopoisk.ru/film/5145598/
+  // https://www.kinopoisk.ru/series/7029634/
+  const filmMatch = url.match(/\/film\/(\d+)\/?/);
+  const seriesMatch = url.match(/\/series\/(\d+)\/?/);
+
+  if (filmMatch) {
+    return filmMatch[1];
+  }
+  if (seriesMatch) {
+    return seriesMatch[1];
+  }
+
+  return null;
+}
+
+/**
  * Navigates to Kinopoisk.ru search page with query
  * @param {import('puppeteer').Page} page
  * @param {string} originalTitle - The original title to search for
- * @returns {Promise<void>}
+ * @returns {Promise<string|null>} - Returns ID if redirected to detail page, null otherwise
  */
 async function navigateToKinopoiskSearch(page, originalTitle) {
   // Build search URL: spaces become + in query parameter
@@ -115,12 +137,95 @@ async function navigateToKinopoiskSearch(page, originalTitle) {
 
   console.log(`🌐 Navigating to: ${searchUrl}`);
 
-  await page.goto(searchUrl, {
-    waitUntil: "domcontentloaded",
-    timeout: 60000,
-  });
+  // Track redirects during navigation
+  const redirectUrls = [];
+  const requestUrls = [];
 
-  console.log("✅ Page loaded successfully");
+  // Listen to requests to track redirect chain
+  const requestListener = (request) => {
+    const requestUrl = request.url();
+    requestUrls.push(requestUrl);
+  };
+
+  // Listen to responses to detect redirect status codes
+  const responseListener = async (response) => {
+    const status = response.status();
+    const responseUrl = response.url();
+
+    // Check for redirect status codes (301, 302, 303, 307, 308)
+    if (status >= 300 && status < 400) {
+      redirectUrls.push({
+        status,
+        url: responseUrl,
+      });
+      console.log(`🔄 Redirect detected (HTTP ${status}) during navigation to: ${responseUrl}`);
+    }
+  };
+
+  // Set up listeners before navigation
+  page.on("request", requestListener);
+  page.on("response", responseListener);
+
+  try {
+    // Navigate to the page
+    const response = await page.goto(searchUrl, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    });
+
+    // Remove the listeners after navigation
+    page.off("request", requestListener);
+    page.off("response", responseListener);
+
+    // Check the redirect chain if available - extract ID from first redirect URL
+    if (response) {
+      const request = response.request();
+      if (request) {
+        const redirectChain = request.redirectChain();
+        if (redirectChain.length > 0) {
+          console.log(`🔄 Redirect chain detected (${redirectChain.length} redirect(s)):`);
+          
+          // Check each redirect URL in the chain for detail page pattern
+          for (let index = 0; index < redirectChain.length; index++) {
+            const redirectRequest = redirectChain[index];
+            const redirectResponse = redirectRequest.response();
+            const redirectUrl = redirectResponse ? redirectResponse.url() : redirectRequest.url();
+            console.log(`   Redirect #${index + 1}: ${redirectRequest.url()} -> ${redirectUrl}`);
+            
+            // Extract ID from first redirect URL that matches detail page pattern
+            const detailId = extractIdFromDetailUrl(redirectUrl);
+            if (detailId) {
+              console.log(`✅ Found detail page ID in first redirect URL: ${detailId}`);
+              return detailId;
+            }
+          }
+        }
+      }
+    }
+
+    // Get the final URL after navigation completes (fallback check)
+    const finalUrl = page.url();
+
+    // Check if final URL differs from initial search URL
+    if (finalUrl !== searchUrl) {
+      console.log(`🔄 Final URL differs from original!`);
+      console.log(`   Original URL: ${searchUrl}`);
+      console.log(`   Final URL:    ${finalUrl}`);
+    }
+
+    // Log summary if redirects were captured
+    if (redirectUrls.length > 0) {
+      console.log(`📋 Total redirect responses captured: ${redirectUrls.length}`);
+    }
+
+    console.log("✅ Page loaded successfully");
+    return null; // No redirect to detail page, continue with search results
+  } catch (error) {
+    // Remove the listeners on error
+    page.off("request", requestListener);
+    page.off("response", responseListener);
+    throw error;
+  }
 }
 
 /**
@@ -256,11 +361,17 @@ export async function openKinopoiskSearch(originalTitle = "breaking bad") {
 
     // Step 3: Navigate to Kinopoisk search page
     console.log("Step 3: Navigating to Kinopoisk search...");
-    await navigateToKinopoiskSearch(page, originalTitle);
+    const redirectId = await navigateToKinopoiskSearch(page, originalTitle);
     console.log("");
 
-    // Step 4: Extract first data-id value from <a> tag
-    console.log("Step 4: Extracting first data-id value...");
+    // If we were redirected to a detail page, use that ID and skip search results
+    if (redirectId) {
+      console.log(`✅ Found ID from redirect: ${redirectId}`);
+      return redirectId;
+    }
+
+    // Step 4: Extract first data-id value from <a> tag (only if not redirected)
+    console.log("Step 4: Extracting first data-id value from search results...");
     const dataId = await extractFirstDataId(page);
     console.log("");
 

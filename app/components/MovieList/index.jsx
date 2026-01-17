@@ -105,10 +105,6 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
                 total={totalResults}
                 pageSize={20}
                 showSizeChanger={false}
-                showQuickJumper
-                showTotal={(total, range) =>
-                  `${range[0]}-${range[1]} ${t("common.of")} ${total} ${type === "movies" ? t("media.movies") : t("media.tvSeries")}`
-                }
                 onChange={handlePageChange}
               />
             </div>

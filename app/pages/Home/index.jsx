@@ -144,10 +144,6 @@ export default function Home() {
                 total={totalResults}
                 pageSize={20}
                 showSizeChanger={false}
-                showQuickJumper
-                showTotal={(total, range) =>
-                  `${range[0]}-${range[1]} of ${total} ${type === "movies" ? "movies" : "TV series"}`
-                }
                 onChange={handlePageChange}
               />
             </div>
