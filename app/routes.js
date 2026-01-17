@@ -26,6 +26,7 @@ export default [
     route("movies/now-playing", "routes/movies.now-playing.jsx"),
     route("movies/upcoming", "routes/movies.upcoming.jsx"),
     route("movies/top-rated", "routes/movies.top-rated.jsx"),
+    route("movies/filter", "routes/movies.filter.jsx"),
     route("movie/:id", "routes/movie.$id.jsx"),
     
     // TV routes

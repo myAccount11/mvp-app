@@ -1,0 +1,44 @@
+/* Filter Sidebar Styles */
+
+.filter-sidebar {
+  padding: var(--spacing-md);
+  background: var(--color-bg-elevated);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.filter-section {
+  width: 100%;
+}
+
+.filter-section-title {
+  margin: 0 0 var(--spacing-sm) 0 !important;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.filter-sidebar .ant-select,
+.filter-sidebar .ant-picker {
+  width: 100%;
+}
+
+.filter-sidebar .ant-slider {
+  margin: var(--spacing-md) 0;
+}
+
+.filter-clear-button {
+  margin-top: var(--spacing-md);
+}
+
+.filter-sidebar .ant-divider {
+  border-color: var(--color-border-secondary);
+  margin: var(--spacing-sm) 0;
+}
+
+/* Mobile adjustments */
+@media (max-width: 991px) {
+  .filter-sidebar {
+    padding: var(--spacing-sm);
+  }
+}

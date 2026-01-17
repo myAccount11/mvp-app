@@ -1,0 +1,66 @@
+/* Filter Movies Page Styles */
+
+.filter-movies-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: var(--spacing-xl) 0;
+}
+
+.filter-movies-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  gap: var(--spacing-md);
+}
+
+.filter-mobile-button {
+  display: none;
+}
+
+.filter-movies-layout {
+  margin-top: var(--spacing-lg);
+}
+
+.filter-sidebar-desktop {
+  position: sticky;
+  top: 80px;
+  height: fit-content;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+.filter-movies-grid {
+  margin-bottom: var(--spacing-xl);
+}
+
+.filter-mobile-drawer .ant-drawer-body {
+  padding: var(--spacing-md);
+}
+
+/* Mobile Responsive */
+@media (max-width: 991px) {
+  .filter-mobile-button {
+    display: inline-flex;
+  }
+
+  .filter-sidebar-desktop {
+    display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .filter-movies-page {
+    padding: var(--spacing-lg) 0;
+  }
+
+  .filter-movies-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .filter-mobile-button {
+    width: 100%;
+  }
+}

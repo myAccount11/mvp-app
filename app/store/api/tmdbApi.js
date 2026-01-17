@@ -150,6 +150,60 @@ export const tmdbApi = createApi({
         },
       }),
     }),
+
+    // Discover endpoints with filters
+    discoverMovies: builder.query({
+      query: (params = {}) => {
+        const { page = 1, with_genres, primary_release_date_gte, primary_release_date_lte, "vote_average.gte": voteGte, "vote_average.lte": voteLte, with_origin_country, ...rest } = params;
+        const queryParams = { page, include_adult: false, ...rest };
+        
+        if (with_genres) queryParams.with_genres = Array.isArray(with_genres) ? with_genres.join(",") : with_genres;
+        if (primary_release_date_gte) queryParams["primary_release_date.gte"] = primary_release_date_gte;
+        if (primary_release_date_lte) queryParams["primary_release_date.lte"] = primary_release_date_lte;
+        if (voteGte) queryParams["vote_average.gte"] = voteGte;
+        if (voteLte) queryParams["vote_average.lte"] = voteLte;
+        if (with_origin_country) queryParams.with_origin_country = Array.isArray(with_origin_country) ? with_origin_country.join(",") : with_origin_country;
+        
+        return {
+          url: "/discover/movie",
+          params: queryParams,
+        };
+      },
+      providesTags: (result, error, params) => [{ type: "Movies", id: `discover-${JSON.stringify(params)}` }],
+    }),
+
+    discoverTV: builder.query({
+      query: (params = {}) => {
+        const { page = 1, with_genres, first_air_date_gte, first_air_date_lte, "vote_average.gte": voteGte, "vote_average.lte": voteLte, with_origin_country, ...rest } = params;
+        const queryParams = { page, include_adult: false, ...rest };
+        
+        if (with_genres) queryParams.with_genres = Array.isArray(with_genres) ? with_genres.join(",") : with_genres;
+        if (first_air_date_gte) queryParams["first_air_date.gte"] = first_air_date_gte;
+        if (first_air_date_lte) queryParams["first_air_date.lte"] = first_air_date_lte;
+        if (voteGte) queryParams["vote_average.gte"] = voteGte;
+        if (voteLte) queryParams["vote_average.lte"] = voteLte;
+        if (with_origin_country) queryParams.with_origin_country = Array.isArray(with_origin_country) ? with_origin_country.join(",") : with_origin_country;
+        
+        return {
+          url: "/discover/tv",
+          params: queryParams,
+        };
+      },
+      providesTags: (result, error, params) => [{ type: "TV", id: `discover-${JSON.stringify(params)}` }],
+    }),
+
+    // Genres endpoints
+    getMovieGenres: builder.query({
+      query: () => "/genre/movie/list",
+    }),
+    getTVGenres: builder.query({
+      query: () => "/genre/tv/list",
+    }),
+
+    // Countries/Regions endpoint (using watch providers for countries list)
+    getWatchProviderRegions: builder.query({
+      query: () => "/watch/providers/regions",
+    }),
   }),
 });
 
@@ -168,5 +222,10 @@ export const {
   useGetTvDetailsQuery,
   useGetTrendingAllQuery,
   useSearchMultiQuery,
+  useDiscoverMoviesQuery,
+  useDiscoverTVQuery,
+  useGetMovieGenresQuery,
+  useGetTVGenresQuery,
+  useGetWatchProviderRegionsQuery,
 } = tmdbApi;
 
