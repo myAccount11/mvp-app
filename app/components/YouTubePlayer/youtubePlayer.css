@@ -1,0 +1,24 @@
+/* YouTubePlayer Component Styles */
+
+.youtube-player-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.youtube-player-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.youtube-player-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  min-height: 200px;
+}

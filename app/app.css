@@ -1,0 +1,586 @@
+/* ─────────────────────────────────────────────────────────────
+   MVP App Design System - Global Styles
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand */
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+  --color-primary-active: #4f46e5;
+  --color-secondary: #8b5cf6;
+  --color-accent: #06b6d4;
+  
+  /* Semantic */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+  
+  /* Neutrals */
+  --color-bg-base: #09090b;
+  --color-bg-elevated: #18181b;
+  --color-bg-container: #27272a;
+  --color-bg-spotlight: #3f3f46;
+  --color-border: #3f3f46;
+  --color-border-secondary: #27272a;
+  
+  /* Text */
+  --color-text: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
+  
+  /* Effects */
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-glow: rgba(99, 102, 241, 0.15);
+  
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-accent: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+  --gradient-glow: radial-gradient(ellipse at 50% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 60%);
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+  --shadow-glow-lg: 0 0 40px rgba(99, 102, 241, 0.4);
+  
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-size-2xl: 32px;
+  
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-md: 250ms;
+  --duration-slow: 350ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Base Styles
+   ───────────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg-base);
+  color: var(--color-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle background pattern */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: 
+    var(--gradient-glow),
+    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Selection */
+::selection {
+  background: rgba(99, 102, 241, 0.3);
+  color: white;
+}
+
+/* Focus outline */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-bg-spotlight);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Links
+   ───────────────────────────────────────────────────────────── */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Container Styles
+   ───────────────────────────────────────────────────────────── */
+
+.ui-container {
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--spacing-lg) var(--spacing-md);
+}
+
+.ui-container-sm {
+  max-width: 480px;
+}
+
+.ui-container-md {
+  max-width: 640px;
+}
+
+.ui-container-lg {
+  max-width: 1300px;
+}
+
+.ui-container-xl {
+  max-width: 1600px;
+}
+
+.ui-container-full {
+  max-width: 100%;
+}
+
+.ui-container-centered {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   UIKit Component Styles
+   ───────────────────────────────────────────────────────────── */
+
+/* Glass Card */
+.ui-card-glass {
+  background: var(--color-glass) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-glass-border) !important;
+}
+
+/* Elevated Card */
+.ui-card-elevated {
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid var(--color-border-secondary) !important;
+}
+
+/* Gradient Border Card */
+.ui-card-gradient-border {
+  position: relative;
+  background: var(--color-bg-elevated) !important;
+  border: none !important;
+}
+
+.ui-card-gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--gradient-primary);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Glow effect */
+.ui-glow {
+  position: relative;
+}
+
+.ui-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--gradient-primary);
+  filter: blur(20px);
+  opacity: 0.3;
+  z-index: -1;
+  transition: opacity var(--duration-md) var(--ease-out);
+}
+
+.ui-glow:hover::after {
+  opacity: 0.5;
+}
+
+/* Gradient text */
+.ui-text-gradient {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Shimmer effect for loading */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.ui-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-container) 0%,
+    var(--color-bg-spotlight) 50%,
+    var(--color-bg-container) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ui-fade-in {
+  opacity: 0;
+  animation: fadeIn var(--duration-md) var(--ease-out) forwards;
+}
+
+.ui-fade-in-delay {
+  animation-delay: 150ms;
+}
+
+.ui-fade-in-delay-2 {
+  animation-delay: 300ms;
+}
+
+.ui-fade-in-delay-3 {
+  animation-delay: 450ms;
+}
+
+.ui-fade-in-delay-4 {
+  animation-delay: 600ms;
+}
+
+.ui-fade-in-delay-5 {
+  animation-delay: 750ms;
+}
+
+.ui-fade-in-delay-6 {
+  animation-delay: 900ms;
+}
+
+/* Stagger children animation */
+.ui-stagger > * {
+  opacity: 0;
+  animation: fadeIn var(--duration-md) var(--ease-out) forwards;
+}
+
+/* Animation delays for items 1-30 (covers typical page size and more) */
+.ui-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.ui-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.ui-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.ui-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.ui-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.ui-stagger > *:nth-child(6) { animation-delay: 250ms; }
+.ui-stagger > *:nth-child(7) { animation-delay: 300ms; }
+.ui-stagger > *:nth-child(8) { animation-delay: 350ms; }
+.ui-stagger > *:nth-child(9) { animation-delay: 400ms; }
+.ui-stagger > *:nth-child(10) { animation-delay: 450ms; }
+.ui-stagger > *:nth-child(11) { animation-delay: 500ms; }
+.ui-stagger > *:nth-child(12) { animation-delay: 550ms; }
+.ui-stagger > *:nth-child(13) { animation-delay: 600ms; }
+.ui-stagger > *:nth-child(14) { animation-delay: 650ms; }
+.ui-stagger > *:nth-child(15) { animation-delay: 700ms; }
+.ui-stagger > *:nth-child(16) { animation-delay: 750ms; }
+.ui-stagger > *:nth-child(17) { animation-delay: 800ms; }
+.ui-stagger > *:nth-child(18) { animation-delay: 850ms; }
+.ui-stagger > *:nth-child(19) { animation-delay: 900ms; }
+.ui-stagger > *:nth-child(20) { animation-delay: 950ms; }
+.ui-stagger > *:nth-child(21) { animation-delay: 1000ms; }
+.ui-stagger > *:nth-child(22) { animation-delay: 1050ms; }
+.ui-stagger > *:nth-child(23) { animation-delay: 1100ms; }
+.ui-stagger > *:nth-child(24) { animation-delay: 1150ms; }
+.ui-stagger > *:nth-child(25) { animation-delay: 1200ms; }
+.ui-stagger > *:nth-child(26) { animation-delay: 1250ms; }
+.ui-stagger > *:nth-child(27) { animation-delay: 1300ms; }
+.ui-stagger > *:nth-child(28) { animation-delay: 1350ms; }
+.ui-stagger > *:nth-child(29) { animation-delay: 1400ms; }
+.ui-stagger > *:nth-child(30) { animation-delay: 1450ms; }
+
+/* For items beyond 30, use a fallback delay */
+.ui-stagger > *:nth-child(n+31) {
+  animation-delay: 1500ms;
+}
+
+/* Utility classes for common patterns */
+.ui-page-width {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.ui-flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ui-flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ui-text-center {
+  text-align: center;
+}
+
+.ui-pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--spacing-xl);
+  padding-bottom: var(--spacing-xl);
+}
+
+.ui-pagination-wrapper .ant-pagination {
+  background: var(--color-bg-elevated);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.ui-error-container {
+  padding: var(--spacing-xl);
+  text-align: center;
+}
+
+/* Interactive hover lift */
+.ui-hover-lift {
+  transition: transform var(--duration-fast) var(--ease-out), 
+              box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ui-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* Button gradient */
+.ui-btn-gradient {
+  background: var(--gradient-primary) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 500 !important;
+  transition: transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              filter var(--duration-fast) var(--ease-out) !important;
+}
+
+.ui-btn-gradient:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow) !important;
+}
+
+.ui-btn-gradient:active {
+  transform: translateY(0);
+}
+
+/* Input focus glow */
+.ui-input-glow:focus-within {
+  box-shadow: 0 0 0 3px var(--color-glow) !important;
+}
+
+/* Divider with gradient */
+.ui-divider-gradient {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-border) 50%,
+    transparent 100%
+  );
+  border: none;
+  margin: var(--spacing-lg) 0;
+}
+
+/* Avatar ring */
+.ui-avatar-ring {
+  padding: 3px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-full);
+}
+
+.ui-avatar-ring > * {
+  border: 2px solid var(--color-bg-elevated) !important;
+}
+
+/* Badge pulse */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.ui-pulse {
+  animation: pulse 2s infinite;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Page Transitions
+   ───────────────────────────────────────────────────────────── */
+
+.page-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--duration-md) var(--ease-out),
+              transform var(--duration-md) var(--ease-out);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   AntD Overrides
+   ───────────────────────────────────────────────────────────── */
+
+/* Make primary buttons have gradient */
+.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid {
+  background: var(--gradient-primary);
+  border: none;
+  font-weight: 500;
+}
+
+.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled):hover {
+  background: var(--gradient-primary);
+  filter: brightness(1.1);
+}
+
+/* Card hover effect */
+.ant-card {
+  transition: transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* Input placeholder */
+.ant-input::placeholder,
+.ant-input-password input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* Menu item active indicator */
+.ant-menu-dark .ant-menu-item-selected {
+  position: relative;
+}
+
+.ant-menu-dark.ant-menu-horizontal .ant-menu-item-selected::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 2px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-full);
+}
+
+/* Message/notification styling */
+.ant-message-notice-content {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-secondary);
+}

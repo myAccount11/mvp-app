@@ -1,0 +1,85 @@
+/* MovieCard Component Styles */
+
+.movie-card-link {
+  text-decoration: none;
+  display: block;
+  height: 100%;
+}
+
+.movie-card-container {
+  height: 100%;
+  overflow: hidden;
+}
+
+.movie-card-poster-wrapper {
+  width: 100%;
+  padding-top: 150%;
+  position: relative;
+  background: var(--color-bg-spotlight);
+  overflow: hidden;
+}
+
+.movie-card-poster {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-md) var(--ease-out);
+}
+
+.movie-card-poster:hover {
+  transform: scale(1.05);
+}
+
+.movie-card-content {
+  padding: var(--spacing-xs);
+}
+
+.movie-card-title {
+  margin: 0;
+  margin-bottom: var(--spacing-xs);
+  min-height: 48px;
+  color: var(--color-text);
+}
+
+.movie-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-sm);
+}
+
+.movie-card-meta-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.movie-card-icon {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.movie-card-icon-star {
+  color: #fbbf24;
+  font-size: var(--font-size-sm);
+}
+
+.movie-card-text-sm {
+  font-size: var(--font-size-sm);
+}
+
+.movie-card-text-xs {
+  font-size: var(--font-size-xs);
+}
+
+.movie-card-rating-wrapper {
+  margin-top: var(--spacing-xs);
+}
+
+.movie-card-rating-wrapper .ant-rate {
+  font-size: var(--font-size-xs);
+}
+

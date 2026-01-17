@@ -1,0 +1,29 @@
+/* Language Switcher Styles */
+
+.language-switcher {
+  min-width: 80px;
+}
+
+.language-switcher .ant-select-selector {
+  background: transparent !important;
+  border: 1px solid var(--color-border-secondary) !important;
+  color: var(--color-text) !important;
+}
+
+.language-switcher .ant-select-selector:hover {
+  border-color: var(--color-border) !important;
+}
+
+.language-switcher .ant-select-selection-item {
+  color: var(--color-text) !important;
+  font-weight: 500;
+}
+
+.language-switcher .ant-select-arrow {
+  color: var(--color-text-secondary) !important;
+}
+
+.language-switcher .ant-select-selection-placeholder {
+  color: var(--color-text-secondary) !important;
+}
+

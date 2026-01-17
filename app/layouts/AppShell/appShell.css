@@ -1,0 +1,11 @@
+/* AppShell Layout Styles */
+
+.app-layout {
+  min-height: 100vh;
+  background: transparent;
+}
+
+.app-content {
+  padding: var(--spacing-md);
+}
+
