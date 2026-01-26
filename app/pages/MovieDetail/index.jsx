@@ -258,7 +258,7 @@ export default function MovieDetail() {
   return (
     <div className="movie-detail-page">
       {/* Hero Section with Backdrop and Play Button */}
-      <div className="movie-detail-hero">
+      <div className="movie-detail-hero movie-detail-page-animate-hero">
         {backdropPath && (
           <>
             <img
@@ -361,7 +361,7 @@ export default function MovieDetail() {
       <div className="movie-detail-content">
         <div className="movie-detail-container">
           {/* Left Sidebar */}
-          <div className="movie-detail-sidebar">
+          <div className="movie-detail-sidebar movie-detail-page-animate-sidebar">
             {/* Poster */}
             <div className="movie-detail-poster-wrapper">
               {posterPath ? (
@@ -405,7 +405,7 @@ export default function MovieDetail() {
           </div>
 
           {/* Right Content Area */}
-          <div className="movie-detail-main">
+          <div className="movie-detail-main movie-detail-page-animate-content">
             {/* Title and Badge */}
             <div className="movie-detail-header">
               <div className="movie-detail-title-row">
@@ -517,7 +517,7 @@ export default function MovieDetail() {
             )}
 
             {/* Cast Section */}
-            <div className="movie-detail-cast-section">
+            <div className="movie-detail-cast-section movie-detail-page-animate-section movie-detail-page-animate-delay-1">
               <Title level={4}>Cast</Title>
               <div className="movie-detail-cast-grid">
                 {topCast.map((actor) => {
@@ -543,7 +543,7 @@ export default function MovieDetail() {
 
             {/* Gallery Section */}
             {galleryImages.length > 0 && (
-              <div className="movie-detail-gallery-section">
+              <div className="movie-detail-gallery-section movie-detail-page-animate-section movie-detail-page-animate-delay-2">
                 <Title level={4}>Gallery</Title>
                 <div className="movie-detail-gallery-grid">
                   {galleryImages.map((image, idx) => (
@@ -577,7 +577,7 @@ export default function MovieDetail() {
 
       {/* Similar Movies/TV Shows Section */}
       {similarItemsList.length > 0 && (
-        <div className="movie-detail-similar-section">
+        <div className="movie-detail-similar-section movie-detail-page-animate-section movie-detail-page-animate-delay-3">
           <div className="movie-detail-similar-header">
             <Title level={3} className="movie-detail-similar-title">
               <PlayCircleOutlined /> {isTV ? 'Similar TV Shows' : 'Similar Movies'}
