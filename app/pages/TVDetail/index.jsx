@@ -1,11 +1,26 @@
-import { useParams } from "react-router";
+import { useParams, Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { Row, Col, Typography, Rate, Tag, Space, Divider } from "antd";
-import { CalendarOutlined, ClockCircleOutlined, StarOutlined, TeamOutlined, GlobalOutlined, CheckCircleOutlined, UserOutlined, PlaySquareOutlined, AppstoreOutlined, PlayCircleOutlined } from "@ant-design/icons";
-import { useGetTvDetailsQuery } from "../../store/api/tmdbApi";
+import { Row, Col, Typography, Rate, Tag, Space, Divider, Button, Avatar } from "antd";
+import { 
+  CalendarOutlined, 
+  ClockCircleOutlined, 
+  StarOutlined, 
+  PlayCircleOutlined, 
+  HeartOutlined,
+  ShareAltOutlined,
+  SoundOutlined,
+  PlusOutlined,
+  UserOutlined,
+  RightOutlined
+} from "@ant-design/icons";
+import { 
+  useGetTvDetailsQuery, 
+  useGetSimilarTVQuery,
+  useGetTVImagesQuery 
+} from "../../store/api/tmdbApi";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
 import { getIframeUrl } from "../../services/api/iframeConfig";
-import { UILoading, UIEmpty, UIPageHeader, UIAvatar } from "../../components/UIKit";
+import { UILoading, UIEmpty } from "../../components/UIKit";
 import { designTokens } from "../../theme";
 import { YouTubePlayer } from "../../components/YouTubePlayer";
 import "./tvDetail.css";
@@ -17,9 +32,18 @@ export default function TVDetail() {
   const tvId = parseInt(id, 10);
   const hasScrapedRef = useRef(false);
   const [kinopoiskId, setKinopoiskId] = useState(null);
+  const [showTrailer, setShowTrailer] = useState(false);
 
   const { data: tv, isLoading, error } = useGetTvDetailsQuery(tvId, {
     skip: !tvId || isNaN(tvId) || !id,
+  });
+
+  const { data: similarTV } = useGetSimilarTVQuery(tvId, {
+    skip: !tvId || isNaN(tvId),
+  });
+
+  const { data: tvImages } = useGetTVImagesQuery(tvId, {
+    skip: !tvId || isNaN(tvId),
   });
 
   // Run Kinopoisk scraper when TV data is loaded
@@ -97,10 +121,11 @@ export default function TVDetail() {
   const cast = credits.cast || [];
   const crew = credits.crew || [];
 
-  // Get creator and producers
+  // Get creator, writer, and producers
   const creators = tv.created_by || [];
-  const producers = crew.filter((person) => person.job === "Producer").slice(0, 5);
-  const topCast = cast.slice(0, 12); // Top 12 cast members
+  const writer = crew.find((person) => person.job === "Writer" || person.job === "Screenplay");
+  const producers = crew.filter((person) => person.job === "Producer").slice(0, 3);
+  const topCast = cast.slice(0, 6); // Top 6 cast members for main display
 
   // Videos (from append_to_response)
   const videos = tv.videos?.results || [];
@@ -112,14 +137,20 @@ export default function TVDetail() {
   );
   const mainVideo = trailer || teaser || videos[0];
 
+  // Gallery images
+  const galleryImages = tvImages?.backdrops?.slice(0, 4) || [];
+
+  // Similar TV shows
+  const similarTVList = similarTV?.results?.slice(0, 5) || [];
+
   // Networks and production companies
   const networks = tv.networks || [];
-  const productionCompanies = tv.production_companies || [];
+  const productionCompanies = tv.production_companies?.slice(0, 3) || [];
 
   return (
     <div className="tv-detail-page">
-      {/* Hero Section with Backdrop */}
-      <div className={`tv-detail-hero ${backdropPath ? "tv-detail-hero-with-backdrop" : "tv-detail-hero-no-backdrop"}`}>
+      {/* Hero Section with Backdrop and Play Button */}
+      <div className="tv-detail-hero">
         {backdropPath && (
           <>
             <img
@@ -130,354 +161,316 @@ export default function TVDetail() {
             <div className="tv-detail-backdrop-overlay" />
           </>
         )}
-        <div className="tv-detail-hero-content">
-          <div className="ui-container-lg">
-            <Row gutter={[designTokens.spacingXl, designTokens.spacingXl]}>
-              {/* Poster */}
-              <Col xs={24} sm={8} md={6}>
-                {posterPath ? (
-                  <img
-                    src={posterPath}
-                    alt={title}
-                    className="tv-detail-poster ui-fade-in"
-                  />
-                ) : (
-                  <div className="tv-detail-poster tv-detail-poster-placeholder ui-fade-in">
-                    <Text type="secondary">No Poster</Text>
+        
+        {/* Play Button Overlay */}
+        <div className="tv-detail-play-overlay">
+          <button 
+            className="tv-detail-play-button"
+            onClick={() => setShowTrailer(!showTrailer)}
+            aria-label="Play Trailer"
+          >
+            <PlayCircleOutlined />
+          </button>
+        </div>
+
+        {/* Hero Bottom Bar */}
+        <div className="tv-detail-hero-bottom">
+          <div className="tv-detail-hero-title">
+            <h1>{title} {year && `(${year}${endYear && endYear !== year ? ` - ${endYear}` : ""})`}</h1>
+          </div>
+          <div className="tv-detail-hero-actions">
+            <Button className="tv-detail-hero-btn" icon={<StarOutlined />}>
+              IMDB ID
+            </Button>
+            <Button className="tv-detail-hero-btn" icon={<PlayCircleOutlined />}>
+              Watch Trailer
+            </Button>
+            <Button className="tv-detail-hero-btn" icon={<HeartOutlined />}>
+              Sub/Favorites
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Trailer Modal */}
+      {showTrailer && mainVideo && (
+        <div className="tv-detail-trailer-modal" onClick={() => setShowTrailer(false)}>
+          <div className="tv-detail-trailer-content" onClick={(e) => e.stopPropagation()}>
+            <YouTubePlayer videoId={mainVideo.key} />
+            <button className="tv-detail-close-btn" onClick={() => setShowTrailer(false)}>
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Section */}
+      <div className="tv-detail-content">
+        <div className="tv-detail-container">
+          {/* Left Sidebar */}
+          <div className="tv-detail-sidebar">
+            {/* Poster */}
+            <div className="tv-detail-poster-wrapper">
+              {posterPath ? (
+                <img src={posterPath} alt={title} className="tv-detail-poster" />
+              ) : (
+                <div className="tv-detail-poster-placeholder">
+                  <Text>No Poster</Text>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="tv-detail-sidebar-actions">
+              <Button 
+                type="primary" 
+                block 
+                size="large" 
+                icon={<PlayCircleOutlined />}
+                onClick={() => setShowTrailer(true)}
+                className="tv-detail-action-btn"
+              >
+                Watch Trailer
+              </Button>
+              <Button 
+                block 
+                size="large" 
+                icon={<PlusOutlined />}
+                className="tv-detail-action-btn"
+              >
+                Add To rent
+              </Button>
+              <Button 
+                block 
+                size="large" 
+                icon={<SoundOutlined />}
+                className="tv-detail-action-btn"
+              >
+                Soundtrack
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Content Area */}
+          <div className="tv-detail-main">
+            {/* Title and Badge */}
+            <div className="tv-detail-header">
+              <div className="tv-detail-title-row">
+                <h2 className="tv-detail-main-title">{title}</h2>
+                <Tag className="tv-detail-badge">TV SERIES</Tag>
+              </div>
+              {tagline && <p className="tv-detail-subtitle">{tagline}</p>}
+            </div>
+
+            {/* Rating and Info */}
+            <div className="tv-detail-rating-section">
+              <div className="tv-detail-rating">
+                <StarOutlined className="tv-detail-star-icon" />
+                <span className="tv-detail-rating-value">{ratingValue}</span>
+                <span className="tv-detail-rating-max">/10</span>
+                <Rate disabled allowHalf value={rating} className="tv-detail-stars" />
+                <span className="tv-detail-imdb-badge">IMDB</span>
+              </div>
+              <div className="tv-detail-meta-info">
+                {runtime > 0 && <span>{runtime} min/ep</span>}
+                {numberOfSeasons > 0 && <span>{numberOfSeasons} {numberOfSeasons === 1 ? "Season" : "Seasons"}</span>}
+                {genres.slice(0, 3).map((genre, idx) => (
+                  <span key={genre.id}>
+                    {idx > 0 && " · "}
+                    {genre.name}
+                  </span>
+                ))}
+                <Tag className="tv-detail-od-caps">OD-CAPS</Tag>
+              </div>
+            </div>
+
+            {/* Details Section */}
+            <div className="tv-detail-details">
+              <Title level={4}>Details</Title>
+              <div className="tv-detail-details-grid">
+                {creators.length > 0 && (
+                  <div className="tv-detail-detail-item">
+                    <Text strong>Creator:</Text>
+                    <Text>{creators.map(c => c.name).join(", ")}</Text>
                   </div>
                 )}
-              </Col>
+                {writer && (
+                  <div className="tv-detail-detail-item">
+                    <Text strong>Writer:</Text>
+                    <Text>{writer.name}</Text>
+                  </div>
+                )}
+                {productionCompanies.length > 0 && (
+                  <div className="tv-detail-detail-item">
+                    <Text strong>Companies:</Text>
+                    <Text>{productionCompanies.map(c => c.name).join(", ")}</Text>
+                  </div>
+                )}
+                {firstAirDate && (
+                  <div className="tv-detail-detail-item">
+                    <Text strong>First Air Date:</Text>
+                    <Text>{new Date(firstAirDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</Text>
+                  </div>
+                )}
+                {status && (
+                  <div className="tv-detail-detail-item">
+                    <Text strong>Status:</Text>
+                    <Text>{status}</Text>
+                  </div>
+                )}
+                {tv.original_language && (
+                  <div className="tv-detail-detail-item">
+                    <Text strong>Language:</Text>
+                    <Text>{tv.original_language.toUpperCase()}</Text>
+                  </div>
+                )}
+              </div>
+            </div>
 
-              {/* TV Info */}
-              <Col xs={24} sm={16} md={18}>
-                <div className="tv-detail-info ui-fade-in ui-fade-in-delay">
-                  {tagline && (
-                    <Text className="tv-detail-tagline">{tagline}</Text>
-                  )}
-                  <Title level={1} className="tv-detail-title">
-                    {title}
-                  </Title>
-
-                  {/* Meta Info */}
-                  <Space wrap size="middle" className="tv-detail-meta">
-                    {year && (
-                      <div className="tv-detail-meta-item">
-                        <CalendarOutlined />
-                        <Text>{year}{endYear && endYear !== year ? ` - ${endYear}` : ""}</Text>
+            {/* Cast Section */}
+            {topCast.length > 0 && (
+              <div className="tv-detail-cast-section">
+                <Title level={4}>Cast</Title>
+                <div className="tv-detail-cast-grid">
+                  {topCast.map((actor) => {
+                    const profilePath = actor.profile_path
+                      ? getTmdbImageUrl(actor.profile_path, "w185")
+                      : null;
+                    return (
+                      <div key={actor.id} className="tv-detail-cast-item">
+                        <Avatar
+                          size={64}
+                          src={profilePath}
+                          icon={!profilePath && <UserOutlined />}
+                          className="tv-detail-cast-avatar"
+                        />
+                        <div className="tv-detail-cast-text">
+                          <Text strong className="tv-detail-cast-name">{actor.name}</Text>
+                        </div>
                       </div>
-                    )}
-                    {runtime > 0 && (
-                      <div className="tv-detail-meta-item">
-                        <ClockCircleOutlined />
-                        <Text>{runtime} min/episode</Text>
-                      </div>
-                    )}
-                    <div className="tv-detail-meta-item">
-                      <StarOutlined />
-                      <Text strong>{ratingValue}</Text>
-                      <Text type="secondary"> / 10</Text>
-                    </div>
-                    {rating > 0 && (
-                      <div className="tv-detail-meta-item">
-                        <Rate disabled allowHalf value={rating} count={5} />
-                      </div>
-                    )}
-                    {numberOfSeasons > 0 && (
-                      <div className="tv-detail-meta-item">
-                        <PlayCircleOutlined />
-                        <Text>{numberOfSeasons} {numberOfSeasons === 1 ? "Season" : "Seasons"}</Text>
-                      </div>
-                    )}
-                    {numberOfEpisodes > 0 && (
-                      <div className="tv-detail-meta-item">
-                        <Text>{numberOfEpisodes} {numberOfEpisodes === 1 ? "Episode" : "Episodes"}</Text>
-                      </div>
-                    )}
-                  </Space>
-
-                  {/* Genres */}
-                  {genres.length > 0 && (
-                    <div className="tv-detail-genres">
-                      <Space wrap size="small">
-                        {genres.map((genre) => (
-                          <Tag key={genre.id} className="tv-detail-genre-tag">
-                            {genre.name}
-                          </Tag>
-                        ))}
-                      </Space>
-                    </div>
-                  )}
-
-                  {/* Overview */}
-                  {overview && (
-                    <div className="tv-detail-overview ui-fade-in-delay">
-                      <Title level={4}>Overview</Title>
-                      <Paragraph>{overview}</Paragraph>
-                    </div>
-                  )}
+                    );
+                  })}
                 </div>
-              </Col>
-            </Row>
+              </div>
+            )}
+
+            {/* Gallery Section */}
+            {galleryImages.length > 0 && (
+              <div className="tv-detail-gallery-section">
+                <Title level={4}>Gallery</Title>
+                <div className="tv-detail-gallery-grid">
+                  {galleryImages.map((image, idx) => (
+                    <div key={idx} className="tv-detail-gallery-item">
+                      <img
+                        src={getTmdbImageUrl(image.file_path, "w300")}
+                        alt={`${title} screenshot ${idx + 1}`}
+                        className="tv-detail-gallery-image"
+                      />
+                    </div>
+                  ))}
+                  <div className="tv-detail-gallery-more">
+                    <PlusOutlined />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Soundtrack Button */}
+            <Button 
+              icon={<SoundOutlined />}
+              className="tv-detail-soundtrack-btn"
+            >
+              Soundtrack
+            </Button>
+
+            {/* Storyline Section */}
+            {overview && (
+              <div className="tv-detail-storyline">
+                <Title level={4}>Storyline</Title>
+                <Paragraph className="tv-detail-storyline-text">
+                  {overview}
+                </Paragraph>
+              </div>
+            )}
           </div>
+
         </div>
       </div>
 
-      {/* Content Section */}
-      <div className="tv-detail-content">
-        <div className="ui-container-lg">
-          {/* Iframe Section */}
-          {kinopoiskId && (
-            <div className="tv-detail-section ui-fade-in ui-fade-in-delay-2">
-              <div className="tv-detail-iframe-wrapper">
-                <iframe
-                  src={getIframeUrl(kinopoiskId)}
-                  allowFullScreen
-                  className="tv-detail-iframe"
-                  title={`${title} - Player`}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Trailer Section */}
-          {mainVideo && (
-            <div className="tv-detail-section ui-fade-in ui-fade-in-delay-2">
-              <Title level={2} className="tv-detail-section-title">
-                Trailer
-              </Title>
-              <div className="tv-detail-trailer-wrapper">
-                <YouTubePlayer videoId={mainVideo.key} />
-              </div>
-            </div>
-          )}
-
-          {/* Cast Section */}
-          {topCast.length > 0 && (
-            <div className="tv-detail-section ui-fade-in ui-fade-in-delay-3">
-              <Title level={2} className="tv-detail-section-title">
-                Cast
-              </Title>
-              <Row gutter={[designTokens.spacingMd, designTokens.spacingMd]} className="ui-stagger">
-                {topCast.map((actor) => {
-                  const profilePath = actor.profile_path
-                    ? getTmdbImageUrl(actor.profile_path, "w185")
-                    : null;
-                  return (
-                    <Col key={actor.id} xs={12} sm={8} md={6} lg={4} xl={3}>
-                      <div className="tv-detail-cast-card">
-                        {profilePath ? (
-                          <img
-                            src={profilePath}
-                            alt={actor.name}
-                            className="tv-detail-cast-image"
-                          />
-                        ) : (
-                          <div className="tv-detail-cast-image tv-detail-cast-placeholder">
-                            <TeamOutlined />
-                          </div>
-                        )}
-                        <div className="tv-detail-cast-info">
-                          <Text strong className="tv-detail-cast-name">
-                            {actor.name}
-                          </Text>
-                          <Text type="secondary" className="tv-detail-cast-character">
-                            {actor.character}
-                          </Text>
-                        </div>
-                      </div>
-                    </Col>
-                  );
-                })}
-              </Row>
-            </div>
-          )}
-
-          {/* Creators and Crew Section */}
-          <Row gutter={[designTokens.spacingXl, designTokens.spacingXl]} className="ui-stagger">
-            {/* Creators */}
-            {creators.length > 0 && (
-              <Col xs={24} md={12}>
-                <div className="tv-detail-section ui-fade-in ui-fade-in-delay-4">
-                  <Title level={3} className="tv-detail-section-title">
-                    Creators
-                  </Title>
-                  <Space direction="vertical" size="middle" className="tv-detail-crew-list ui-stagger">
-                    {creators.map((creator) => (
-                      <div key={creator.id} className="tv-detail-crew-item">
-                        {creator.profile_path ? (
-                          <img
-                            src={getTmdbImageUrl(creator.profile_path, "w185")}
-                            alt={creator.name}
-                            className="tv-detail-crew-image"
-                          />
-                        ) : (
-                          <div className="tv-detail-crew-image tv-detail-crew-placeholder">
-                            <TeamOutlined />
-                          </div>
-                        )}
-                        <div className="tv-detail-crew-info">
-                          <Text strong className="tv-detail-crew-name">
-                            {creator.name}
-                          </Text>
-                          <Text type="secondary">Creator</Text>
-                        </div>
-                      </div>
-                    ))}
-                  </Space>
-                </div>
-              </Col>
-            )}
-
-            {/* Producers */}
-            {producers.length > 0 && (
-              <Col xs={24} md={12}>
-                <div className="tv-detail-section ui-fade-in ui-fade-in-delay-4">
-                  <Title level={3} className="tv-detail-section-title">
-                    Producers
-                  </Title>
-                  <Space direction="vertical" size="middle" className="tv-detail-crew-list ui-stagger">
-                    {producers.map((producer) => (
-                      <div key={producer.id} className="tv-detail-crew-item">
-                        {producer.profile_path ? (
-                          <img
-                            src={getTmdbImageUrl(producer.profile_path, "w185")}
-                            alt={producer.name}
-                            className="tv-detail-crew-image"
-                          />
-                        ) : (
-                          <div className="tv-detail-crew-image tv-detail-crew-placeholder">
-                            <TeamOutlined />
-                          </div>
-                        )}
-                        <div className="tv-detail-crew-info">
-                          <Text strong className="tv-detail-crew-name">
-                            {producer.name}
-                          </Text>
-                          <Text type="secondary">{producer.job}</Text>
-                        </div>
-                      </div>
-                    ))}
-                  </Space>
-                </div>
-              </Col>
-            )}
-          </Row>
-
-          {/* Additional Info */}
-          <div className="tv-detail-section ui-fade-in ui-fade-in-delay-5">
-            <Title level={3} className="tv-detail-section-title">
-              Additional Information
+      {/* Similar TV Shows Section */}
+      {similarTVList.length > 0 && (
+        <div className="tv-detail-similar-section">
+          <div className="tv-detail-similar-header">
+            <Title level={3} className="tv-detail-similar-title">
+              <PlayCircleOutlined /> Similar TV Shows
             </Title>
-            <Row gutter={[designTokens.spacingXl, designTokens.spacingMd]} className="ui-stagger">
-              {status && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="tv-detail-info-item">
-                    <div>
-                      <Text type="secondary" className="tv-detail-info-label">
-                        Status
-                      </Text>
-                      <div className="tv-detail-info-value">{status}</div>
+            <Link to="/tv/popular" className="tv-detail-similar-link">
+              Item for Species <RightOutlined />
+            </Link>
+          </div>
+          <div className="tv-detail-similar-grid">
+            {similarTVList.map((similarShow) => {
+              const similarPoster = similarShow.poster_path
+                ? getTmdbImageUrl(similarShow.poster_path, "w300")
+                : null;
+              const similarYear = similarShow.first_air_date
+                ? new Date(similarShow.first_air_date).getFullYear()
+                : null;
+              const similarRating = similarShow.vote_average?.toFixed(1) || "N/A";
+
+              return (
+                <Link
+                  key={similarShow.id}
+                  to={`/tv/${similarShow.id}`}
+                  className="tv-detail-similar-card"
+                >
+                  {similarPoster ? (
+                    <img
+                      src={similarPoster}
+                      alt={similarShow.name}
+                      className="tv-detail-similar-poster"
+                    />
+                  ) : (
+                    <div className="tv-detail-similar-poster-placeholder">
+                      No Image
                     </div>
-                  </div>
-                </Col>
-              )}
-              {type && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="tv-detail-info-item">
-                    <div>
-                      <Text type="secondary" className="tv-detail-info-label">
-                        Type
-                      </Text>
-                      <div className="tv-detail-info-value">{type}</div>
-                    </div>
-                  </div>
-                </Col>
-              )}
-              {tv.original_language && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="tv-detail-info-item">
-                    <div>
-                      <Text type="secondary" className="tv-detail-info-label">
-                        Language
-                      </Text>
-                      <div className="tv-detail-info-value">
-                        {tv.original_language.toUpperCase()}
+                  )}
+                  <div className="tv-detail-similar-info">
+                    <h4 className="tv-detail-similar-show-title">
+                      {similarShow.name}
+                    </h4>
+                    <div className="tv-detail-similar-meta">
+                      <span className="tv-detail-similar-year">
+                        {similarYear || "N/A"}
+                      </span>
+                      <div className="tv-detail-similar-rating">
+                        <StarOutlined />
+                        <span>IMDB {similarRating}</span>
                       </div>
                     </div>
                   </div>
-                </Col>
-              )}
-              {firstAirDate && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="tv-detail-info-item">
-                    <CalendarOutlined className="tv-detail-info-icon" />
-                    <div>
-                      <Text type="secondary" className="tv-detail-info-label">
-                        First Air Date
-                      </Text>
-                      <div className="tv-detail-info-value">
-                        {new Date(firstAirDate).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </Col>
-              )}
-            </Row>
-
-            {/* Networks */}
-            {networks.length > 0 && (
-              <div className="tv-detail-section ui-fade-in ui-fade-in-delay-6">
-                <Title level={4} className="tv-detail-section-title">
-                  Networks
-                </Title>
-                <Space wrap size="middle" className="ui-stagger">
-                  {networks.map((network) => (
-                    <div key={network.id} className="tv-detail-network-item">
-                      {network.logo_path ? (
-                        <img
-                          src={getTmdbImageUrl(network.logo_path, "w154")}
-                          alt={network.name}
-                          className="tv-detail-network-logo"
-                        />
-                      ) : (
-                        <Text>{network.name}</Text>
-                      )}
-                    </div>
-                  ))}
-                </Space>
-              </div>
-            )}
-
-            {/* Production Companies */}
-            {productionCompanies.length > 0 && (
-              <div className="tv-detail-section ui-fade-in ui-fade-in-delay-6">
-                <Title level={4} className="tv-detail-section-title">
-                  Production Companies
-                </Title>
-                <Space wrap size="middle" className="ui-stagger">
-                  {productionCompanies.map((company) => (
-                    <div key={company.id} className="tv-detail-network-item">
-                      {company.logo_path ? (
-                        <img
-                          src={getTmdbImageUrl(company.logo_path, "w154")}
-                          alt={company.name}
-                          className="tv-detail-network-logo"
-                        />
-                      ) : (
-                        <Text>{company.name}</Text>
-                      )}
-                    </div>
-                  ))}
-                </Space>
-              </div>
-            )}
+                </Link>
+              );
+            })}
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Iframe Player Section */}
+      {kinopoiskId && (
+        <div className="tv-detail-player-section">
+          <div className="tv-detail-container">
+            <div className="tv-detail-iframe-wrapper">
+              <iframe
+                src={getIframeUrl(kinopoiskId)}
+                allowFullScreen
+                className="tv-detail-iframe"
+                title={`${title} - Player`}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

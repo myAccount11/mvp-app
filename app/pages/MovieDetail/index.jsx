@@ -1,11 +1,26 @@
-import { useParams } from "react-router";
+import { useParams, Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { Row, Col, Typography, Rate, Tag, Space, Divider } from "antd";
-import { CalendarOutlined, ClockCircleOutlined, StarOutlined, DollarOutlined, TeamOutlined, GlobalOutlined, CheckCircleOutlined, UserOutlined } from "@ant-design/icons";
-import { useGetMovieDetailsQuery } from "../../store/api/tmdbApi";
+import { Row, Col, Typography, Rate, Tag, Space, Divider, Button, Avatar } from "antd";
+import {
+  CalendarOutlined,
+  ClockCircleOutlined,
+  StarOutlined,
+  PlayCircleOutlined,
+  HeartOutlined,
+  ShareAltOutlined,
+  SoundOutlined,
+  PlusOutlined,
+  UserOutlined,
+  RightOutlined
+} from "@ant-design/icons";
+import {
+  useGetMovieDetailsQuery,
+  useGetSimilarMoviesQuery,
+  useGetMovieImagesQuery
+} from "../../store/api/tmdbApi";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
 import { getIframeUrl } from "../../services/api/iframeConfig";
-import { UILoading, UIEmpty, UIPageHeader, UIAvatar } from "../../components/UIKit";
+import { UILoading, UIEmpty } from "../../components/UIKit";
 import { designTokens } from "../../theme";
 import { YouTubePlayer } from "../../components/YouTubePlayer";
 import "./movieDetail.css";
@@ -17,8 +32,17 @@ export default function MovieDetail() {
   const movieId = parseInt(id, 10);
   const hasScrapedRef = useRef(false);
   const [kinopoiskId, setKinopoiskId] = useState(null);
+  const [showTrailer, setShowTrailer] = useState(false);
 
   const { data: movie, isLoading, error } = useGetMovieDetailsQuery(movieId, {
+    skip: !movieId || isNaN(movieId),
+  });
+
+  const { data: similarMovies } = useGetSimilarMoviesQuery(movieId, {
+    skip: !movieId || isNaN(movieId),
+  });
+
+  const { data: movieImages } = useGetMovieImagesQuery(movieId, {
     skip: !movieId || isNaN(movieId),
   });
 
@@ -30,16 +54,16 @@ export default function MovieDetail() {
 
     // Get original title from movie data
     const originalTitle = movie.original_title || movie.title;
-    
+
     if (originalTitle) {
       hasScrapedRef.current = true;
-      
+
       // Call API endpoint to run scraper server-side
       const fetchKinopoiskId = async () => {
         try {
           const response = await fetch(`/api/kinopoisk?title=${encodeURIComponent(originalTitle)}`);
           const data = await response.json();
-          
+
           if (data.success && data.dataId) {
             console.log(`✅ Kinopoisk ID for "${originalTitle}": ${data.dataId}`);
             setKinopoiskId(data.dataId);
@@ -93,10 +117,11 @@ export default function MovieDetail() {
   const cast = credits.cast || [];
   const crew = credits.crew || [];
 
-  // Get director and producers
+  // Get director, writer, and producers
   const director = crew.find((person) => person.job === "Director");
-  const producers = crew.filter((person) => person.job === "Producer").slice(0, 5);
-  const topCast = cast.slice(0, 12); // Top 12 cast members
+  const writer = crew.find((person) => person.job === "Writer" || person.job === "Screenplay");
+  const producers = crew.filter((person) => person.job === "Producer").slice(0, 3);
+  const topCast = cast.slice(0, 6); // Top 6 cast members for main display
 
   // Videos (from append_to_response)
   const videos = movie.videos?.results || [];
@@ -108,10 +133,19 @@ export default function MovieDetail() {
   );
   const mainVideo = trailer || teaser || videos[0];
 
+  // Gallery images
+  const galleryImages = movieImages?.backdrops?.slice(0, 4) || [];
+
+  // Similar movies
+  const similarMoviesList = similarMovies?.results?.slice(0, 5) || [];
+
+  // Production companies
+  const productionCompanies = movie.production_companies?.slice(0, 3) || [];
+
   return (
     <div className="movie-detail-page">
-      {/* Hero Section with Backdrop */}
-      <div className={`movie-detail-hero ${backdropPath ? "movie-detail-hero-with-backdrop" : "movie-detail-hero-no-backdrop"}`}>
+      {/* Hero Section with Backdrop and Play Button */}
+      <div className="movie-detail-hero">
         {backdropPath && (
           <>
             <img
@@ -122,290 +156,305 @@ export default function MovieDetail() {
             <div className="movie-detail-backdrop-overlay" />
           </>
         )}
-        <div className="movie-detail-hero-content">
-          <div className="ui-container-lg">
-            <Row gutter={[designTokens.spacingXl, designTokens.spacingXl]}>
-              {/* Poster */}
-              <Col xs={24} sm={8} md={6}>
-                {posterPath ? (
-                  <img
-                    src={posterPath}
-                    alt={title}
-                    className="movie-detail-poster ui-fade-in"
-                  />
-                ) : (
-                  <div className="movie-detail-poster movie-detail-poster-placeholder ui-fade-in">
-                    <Text type="secondary">No Poster</Text>
-                  </div>
-                )}
-              </Col>
 
-              {/* Movie Info */}
-              <Col xs={24} sm={16} md={18}>
-                <div className="movie-detail-info ui-fade-in ui-fade-in-delay">
-                  {tagline && (
-                    <Text className="movie-detail-tagline">{tagline}</Text>
-                  )}
-                  <Title level={1} className="movie-detail-title">
-                    {title}
-                  </Title>
+        {/* Play Button Overlay */}
+        <div className="movie-detail-play-overlay">
+          <button
+            className="movie-detail-play-button"
+            onClick={() => setShowTrailer(!showTrailer)}
+            aria-label="Play Trailer"
+          >
+            <PlayCircleOutlined />
+          </button>
+        </div>
 
-                  {/* Meta Info */}
-                  <Space wrap size="middle" className="movie-detail-meta">
-                    {year && (
-                      <div className="movie-detail-meta-item">
-                        <CalendarOutlined />
-                        <Text>{year}</Text>
-                      </div>
-                    )}
-                    {runtime > 0 && (
-                      <div className="movie-detail-meta-item">
-                        <ClockCircleOutlined />
-                        <Text>{runtime} min</Text>
-                      </div>
-                    )}
-                    <div className="movie-detail-meta-item">
-                      <StarOutlined />
-                      <Text strong>{ratingValue}</Text>
-                      <Text type="secondary"> / 10</Text>
-                    </div>
-                    {rating > 0 && (
-                      <div className="movie-detail-meta-item">
-                        <Rate disabled allowHalf value={rating} count={5} />
-                      </div>
-                    )}
-                  </Space>
-
-                  {/* Genres */}
-                  {genres.length > 0 && (
-                    <div className="movie-detail-genres">
-                      <Space wrap size="small">
-                        {genres.map((genre) => (
-                          <Tag key={genre.id} className="movie-detail-genre-tag">
-                            {genre.name}
-                          </Tag>
-                        ))}
-                      </Space>
-                    </div>
-                  )}
-
-                  {/* Overview */}
-                  {overview && (
-                    <div className="movie-detail-overview">
-                      <Title level={4}>Overview</Title>
-                      <Paragraph>{overview}</Paragraph>
-                    </div>
-                  )}
-                </div>
-              </Col>
-            </Row>
+        {/* Hero Bottom Bar */}
+        <div className="movie-detail-hero-bottom">
+          <div className="movie-detail-hero-title">
+            <h1>{title} {year && `(${year})`}</h1>
+          </div>
+          <div className="movie-detail-hero-actions">
+            <Button className="movie-detail-hero-btn" icon={<StarOutlined />}>
+              IMDB ID
+            </Button>
+            <Button className="movie-detail-hero-btn" icon={<PlayCircleOutlined />}>
+              Watch Trailer
+            </Button>
+            <Button className="movie-detail-hero-btn" icon={<HeartOutlined />}>
+              Sub/Favorites
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Content Section */}
+      {/* Trailer Modal */}
+      {showTrailer && mainVideo && (
+        <div className="movie-detail-trailer-modal" onClick={() => setShowTrailer(false)}>
+          <div className="movie-detail-trailer-content" onClick={(e) => e.stopPropagation()}>
+            <YouTubePlayer videoId={mainVideo.key} />
+            <button className="movie-detail-close-btn" onClick={() => setShowTrailer(false)}>
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Section */}
       <div className="movie-detail-content">
-        <div className="ui-container-lg">
-          {/* Iframe Section */}
-          {kinopoiskId && (
-            <div className="movie-detail-section ui-fade-in ui-fade-in-delay-2">
-              <div className="movie-detail-iframe-wrapper">
-                <iframe
-                  src={getIframeUrl(kinopoiskId)}
-                  allowFullScreen
-                  className="movie-detail-iframe"
-                  title={`${title} - Player`}
-                />
+        <div className="movie-detail-container">
+          {/* Left Sidebar */}
+          <div className="movie-detail-sidebar">
+            {/* Poster */}
+            <div className="movie-detail-poster-wrapper">
+              {posterPath ? (
+                <img src={posterPath} alt={title} className="movie-detail-poster" />
+              ) : (
+                <div className="movie-detail-poster-placeholder">
+                  <Text>No Poster</Text>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="movie-detail-sidebar-actions">
+              <Button
+                type="primary"
+                block
+                size="large"
+                icon={<PlayCircleOutlined />}
+                onClick={() => setShowTrailer(true)}
+                className="movie-detail-action-btn"
+              >
+                Watch Trailer
+              </Button>
+              <Button
+                block
+                size="large"
+                icon={<PlusOutlined />}
+                className="movie-detail-action-btn"
+              >
+                Add To rent
+              </Button>
+              <Button
+                block
+                size="large"
+                icon={<SoundOutlined />}
+                className="movie-detail-action-btn"
+              >
+                Soundtrack
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Content Area */}
+          <div className="movie-detail-main">
+            {/* Title and Badge */}
+            <div className="movie-detail-header">
+              <div className="movie-detail-title-row">
+                <h2 className="movie-detail-main-title">{title}</h2>
+                <Tag className="movie-detail-badge">CINEMA</Tag>
+              </div>
+              {tagline && <p className="movie-detail-subtitle">{tagline}</p>}
+            </div>
+
+            {/* Rating and Info */}
+            <div className="movie-detail-rating-section">
+              <div className="movie-detail-rating">
+                <StarOutlined className="movie-detail-star-icon" />
+                <span className="movie-detail-rating-value">{ratingValue}</span>
+                <span className="movie-detail-rating-max">/10</span>
+                <Rate disabled allowHalf value={rating} className="movie-detail-stars" />
+                <span className="movie-detail-imdb-badge">IMDB</span>
+              </div>
+              <div className="movie-detail-meta-info">
+                <span>{runtime} min</span>
+                {genres.slice(0, 3).map((genre, idx) => (
+                  <span key={genre.id}>
+                    {idx > 0 && " · "}
+                    {genre.name}
+                  </span>
+                ))}
+                <Tag className="movie-detail-od-caps">OD-CAPS</Tag>
               </div>
             </div>
-          )}
 
-          {/* Trailer Section */}
-          {mainVideo && (
-            <div className="movie-detail-section ui-fade-in ui-fade-in-delay-2">
-              <Title level={2} className="movie-detail-section-title">
-                Trailer
-              </Title>
-              <div className="movie-detail-trailer-wrapper">
-                <YouTubePlayer videoId={mainVideo.key} />
+            {/* Details Section */}
+            <div className="movie-detail-details">
+              <Title level={4}>Details</Title>
+              <div className="movie-detail-details-grid">
+                {director && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>Director:</Text>
+                    <Text>{director.name}</Text>
+                  </div>
+                )}
+                {writer && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>Writer:</Text>
+                    <Text>{writer.name}</Text>
+                  </div>
+                )}
+                {productionCompanies.length > 0 && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>Companies:</Text>
+                    <Text>{productionCompanies.map(c => c.name).join(", ")}</Text>
+                  </div>
+                )}
+                {releaseDate && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>Release Date:</Text>
+                    <Text>{new Date(releaseDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</Text>
+                  </div>
+                )}
+                {revenue > 0 && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>Box Office:</Text>
+                    <Text>${revenue.toLocaleString()} USD</Text>
+                  </div>
+                )}
+                {movie.original_language && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>TrafilmNet:</Text>
+                    <Text>{movie.original_language.toUpperCase()}</Text>
+                  </div>
+                )}
               </div>
             </div>
-          )}
 
-          {/* Cast Section */}
-          {topCast.length > 0 && (
-            <div className="movie-detail-section ui-fade-in ui-fade-in-delay-3">
-              <Title level={2} className="movie-detail-section-title">
-                Cast
-              </Title>
-              <Row gutter={[designTokens.spacingMd, designTokens.spacingMd]} className="ui-stagger">
+            {/* Storyline Section */}
+            {overview && (
+                <div className="movie-detail-storyline">
+                  <Title level={4}>Storyline</Title>
+                  <Paragraph className="movie-detail-storyline-text">
+                    {overview}
+                  </Paragraph>
+                </div>
+            )}
+
+            {/* Cast Section */}
+            <div className="movie-detail-cast-section">
+              <Title level={4}>Cast</Title>
+              <div className="movie-detail-cast-grid">
                 {topCast.map((actor) => {
                   const profilePath = actor.profile_path
                     ? getTmdbImageUrl(actor.profile_path, "w185")
                     : null;
                   return (
-                    <Col key={actor.id} xs={12} sm={8} md={6} lg={4} xl={3}>
-                      <div className="movie-detail-cast-card">
-                        {profilePath ? (
-                          <img
-                            src={profilePath}
-                            alt={actor.name}
-                            className="movie-detail-cast-image"
-                          />
-                        ) : (
-                          <div className="movie-detail-cast-image movie-detail-cast-placeholder">
-                            <TeamOutlined />
-                          </div>
-                        )}
-                        <div className="movie-detail-cast-info">
-                          <Text strong className="movie-detail-cast-name">
-                            {actor.name}
-                          </Text>
-                          <Text type="secondary" className="movie-detail-cast-character">
-                            {actor.character}
-                          </Text>
-                        </div>
+                    <div key={actor.id} className="movie-detail-cast-item">
+                      <Avatar
+                        size={64}
+                        src={profilePath}
+                        icon={!profilePath && <UserOutlined />}
+                        className="movie-detail-cast-avatar"
+                      />
+                      <div className="movie-detail-cast-text">
+                        <Text strong className="movie-detail-cast-name">{actor.name}</Text>
                       </div>
-                    </Col>
+                    </div>
                   );
                 })}
-              </Row>
+              </div>
             </div>
-          )}
 
-          {/* Crew Section */}
-          <Row gutter={[designTokens.spacingXl, designTokens.spacingXl]} className="ui-stagger">
-            {/* Director */}
-            {director && (
-              <Col xs={24} md={12}>
-                <div className="movie-detail-section ui-fade-in ui-fade-in-delay-4">
-                  <Title level={3} className="movie-detail-section-title">
-                    Director
-                  </Title>
-                  <div className="movie-detail-crew-item">
-                    {director.profile_path ? (
+            {/* Gallery Section */}
+            {galleryImages.length > 0 && (
+              <div className="movie-detail-gallery-section">
+                <Title level={4}>Gallery</Title>
+                <div className="movie-detail-gallery-grid">
+                  {galleryImages.map((image, idx) => (
+                    <div key={idx} className="movie-detail-gallery-item">
                       <img
-                        src={getTmdbImageUrl(director.profile_path, "w185")}
-                        alt={director.name}
-                        className="movie-detail-crew-image"
+                        src={getTmdbImageUrl(image.file_path, "w300")}
+                        alt={`${title} screenshot ${idx + 1}`}
+                        className="movie-detail-gallery-image"
                       />
-                    ) : (
-                      <div className="movie-detail-crew-image movie-detail-crew-placeholder">
-                        <TeamOutlined />
-                      </div>
-                    )}
-                    <div className="movie-detail-crew-info">
-                      <Text strong className="movie-detail-crew-name">
-                        {director.name}
-                      </Text>
-                      <Text type="secondary">{director.job}</Text>
                     </div>
+                  ))}
+                  <div className="movie-detail-gallery-more">
+                    <PlusOutlined />
                   </div>
                 </div>
-              </Col>
+              </div>
             )}
-
-            {/* Producers */}
-            {producers.length > 0 && (
-              <Col xs={24} md={12}>
-                <div className="movie-detail-section ui-fade-in ui-fade-in-delay-4">
-                  <Title level={3} className="movie-detail-section-title">
-                    Producers
-                  </Title>
-                  <Space direction="vertical" size="middle" className="movie-detail-crew-list ui-stagger">
-                    {producers.map((producer) => (
-                      <div key={producer.id} className="movie-detail-crew-item">
-                        {producer.profile_path ? (
-                          <img
-                            src={getTmdbImageUrl(producer.profile_path, "w185")}
-                            alt={producer.name}
-                            className="movie-detail-crew-image"
-                          />
-                        ) : (
-                          <div className="movie-detail-crew-image movie-detail-crew-placeholder">
-                            <TeamOutlined />
-                          </div>
-                        )}
-                        <div className="movie-detail-crew-info">
-                          <Text strong className="movie-detail-crew-name">
-                            {producer.name}
-                          </Text>
-                          <Text type="secondary">{producer.job}</Text>
-                        </div>
-                      </div>
-                    ))}
-                  </Space>
-                </div>
-              </Col>
-            )}
-          </Row>
-
-          {/* Additional Info */}
-          <div className="movie-detail-section ui-fade-in ui-fade-in-delay-5">
-            <Title level={3} className="movie-detail-section-title">
-              Additional Information
-            </Title>
-            <Row gutter={[designTokens.spacingXl, designTokens.spacingMd]} className="ui-stagger">
-              {budget > 0 && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="movie-detail-info-item">
-                    <DollarOutlined className="movie-detail-info-icon" />
-                    <div>
-                      <Text type="secondary" className="movie-detail-info-label">
-                        Budget
-                      </Text>
-                      <div className="movie-detail-info-value">
-                        ${budget.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                </Col>
-              )}
-              {revenue > 0 && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="movie-detail-info-item">
-                    <DollarOutlined className="movie-detail-info-icon" />
-                    <div>
-                      <Text type="secondary" className="movie-detail-info-label">
-                        Revenue
-                      </Text>
-                      <div className="movie-detail-info-value">
-                        ${revenue.toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                </Col>
-              )}
-              {movie.status && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="movie-detail-info-item">
-                    <div>
-                      <Text type="secondary" className="movie-detail-info-label">
-                        Status
-                      </Text>
-                      <div className="movie-detail-info-value">{movie.status}</div>
-                    </div>
-                  </div>
-                </Col>
-              )}
-              {movie.original_language && (
-                <Col xs={24} sm={12} md={6}>
-                  <div className="movie-detail-info-item">
-                    <div>
-                      <Text type="secondary" className="movie-detail-info-label">
-                        Language
-                      </Text>
-                      <div className="movie-detail-info-value">
-                        {movie.original_language.toUpperCase()}
-                      </div>
-                    </div>
-                  </div>
-                </Col>
-              )}
-            </Row>
           </div>
+
         </div>
       </div>
+
+      {/* Similar Movies Section */}
+      {similarMoviesList.length > 0 && (
+        <div className="movie-detail-similar-section">
+          <div className="movie-detail-similar-header">
+            <Title level={3} className="movie-detail-similar-title">
+              <PlayCircleOutlined /> Similar Movies
+            </Title>
+            <Link to="/movies/popular" className="movie-detail-similar-link">
+              Item for Species <RightOutlined />
+            </Link>
+          </div>
+          <div className="movie-detail-similar-grid">
+            {similarMoviesList.map((similarMovie) => {
+              const similarPoster = similarMovie.poster_path
+                ? getTmdbImageUrl(similarMovie.poster_path, "w300")
+                : null;
+              const similarYear = similarMovie.release_date
+                ? new Date(similarMovie.release_date).getFullYear()
+                : null;
+              const similarRating = similarMovie.vote_average?.toFixed(1) || "N/A";
+
+              return (
+                <Link
+                  key={similarMovie.id}
+                  to={`/movie/${similarMovie.id}`}
+                  className="movie-detail-similar-card"
+                >
+                  {similarPoster ? (
+                    <img
+                      src={similarPoster}
+                      alt={similarMovie.title}
+                      className="movie-detail-similar-poster"
+                    />
+                  ) : (
+                    <div className="movie-detail-similar-poster-placeholder">
+                      No Image
+                    </div>
+                  )}
+                  <div className="movie-detail-similar-info">
+                    <h4 className="movie-detail-similar-movie-title">
+                      {similarMovie.title}
+                    </h4>
+                    <div className="movie-detail-similar-meta">
+                      <span className="movie-detail-similar-year">
+                        {similarYear || "N/A"}
+                      </span>
+                      <div className="movie-detail-similar-rating">
+                        <StarOutlined />
+                        <span>IMDB {similarRating}</span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Iframe Player Section */}
+      {kinopoiskId && (
+        <div className="movie-detail-player-section">
+          <div className="movie-detail-container">
+            <div className="movie-detail-iframe-wrapper">
+              <iframe
+                src={getIframeUrl(kinopoiskId)}
+                allowFullScreen
+                className="movie-detail-iframe"
+                title={`${title} - Player`}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -88,6 +88,23 @@ export const tmdbApi = createApi({
         url: `/movie/${movieId}/videos`,
       }),
     }),
+    getSimilarMovies: builder.query({
+      query: (movieId) => ({
+        url: `/movie/${movieId}/similar`,
+        params: { page: 1 },
+      }),
+    }),
+    getMovieRecommendations: builder.query({
+      query: (movieId) => ({
+        url: `/movie/${movieId}/recommendations`,
+        params: { page: 1 },
+      }),
+    }),
+    getMovieImages: builder.query({
+      query: (movieId) => ({
+        url: `/movie/${movieId}/images`,
+      }),
+    }),
 
     // TV Series endpoints
     getPopularTV: builder.query({
@@ -126,6 +143,23 @@ export const tmdbApi = createApi({
         },
       }),
       providesTags: (result, error, id) => [{ type: "TV", id }],
+    }),
+    getSimilarTV: builder.query({
+      query: (tvId) => ({
+        url: `/tv/${tvId}/similar`,
+        params: { page: 1 },
+      }),
+    }),
+    getTVRecommendations: builder.query({
+      query: (tvId) => ({
+        url: `/tv/${tvId}/recommendations`,
+        params: { page: 1 },
+      }),
+    }),
+    getTVImages: builder.query({
+      query: (tvId) => ({
+        url: `/tv/${tvId}/images`,
+      }),
     }),
 
     // Trending endpoints (all media types combined)
@@ -237,11 +271,17 @@ export const {
   useGetMovieDetailsQuery,
   useGetMovieCreditsQuery,
   useGetMovieVideosQuery,
+  useGetSimilarMoviesQuery,
+  useGetMovieRecommendationsQuery,
+  useGetMovieImagesQuery,
   useGetPopularTVQuery,
   useGetAiringTodayTVQuery,
   useGetOnTheAirTVQuery,
   useGetTopRatedTVQuery,
   useGetTvDetailsQuery,
+  useGetSimilarTVQuery,
+  useGetTVRecommendationsQuery,
+  useGetTVImagesQuery,
   useGetTrendingAllQuery,
   useSearchMultiQuery,
   useSearchPersonQuery,
