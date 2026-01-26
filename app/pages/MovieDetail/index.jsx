@@ -157,17 +157,6 @@ export default function MovieDetail() {
           </>
         )}
 
-        {/* Play Button Overlay */}
-        <div className="movie-detail-play-overlay">
-          <button
-            className="movie-detail-play-button"
-            onClick={() => setShowTrailer(!showTrailer)}
-            aria-label="Play Trailer"
-          >
-            <PlayCircleOutlined />
-          </button>
-        </div>
-
         {/* Hero Bottom Bar */}
         <div className="movie-detail-hero-bottom">
           <div className="movie-detail-hero-title">
@@ -177,7 +166,7 @@ export default function MovieDetail() {
             <Button className="movie-detail-hero-btn" icon={<StarOutlined />}>
               IMDB ID
             </Button>
-            <Button className="movie-detail-hero-btn" icon={<PlayCircleOutlined />}>
+            <Button onClick={() => setShowTrailer(!showTrailer)} className="movie-detail-hero-btn" icon={<PlayCircleOutlined />}>
               Watch Trailer
             </Button>
             <Button className="movie-detail-hero-btn" icon={<HeartOutlined />}>
@@ -331,6 +320,20 @@ export default function MovieDetail() {
                 </div>
             )}
 
+            {/* Iframe Player Section */}
+            {kinopoiskId && (
+                <div className="movie-detail-storyline">
+                  <div className="movie-detail-iframe-wrapper">
+                    <iframe
+                        src={getIframeUrl(kinopoiskId)}
+                        allowFullScreen
+                        className="movie-detail-iframe"
+                        title={`${title} - Player`}
+                    />
+                  </div>
+                </div>
+            )}
+
             {/* Cast Section */}
             <div className="movie-detail-cast-section">
               <Title level={4}>Cast</Title>
@@ -377,7 +380,6 @@ export default function MovieDetail() {
               </div>
             )}
           </div>
-
         </div>
       </div>
 
@@ -436,22 +438,6 @@ export default function MovieDetail() {
                 </Link>
               );
             })}
-          </div>
-        </div>
-      )}
-
-      {/* Iframe Player Section */}
-      {kinopoiskId && (
-        <div className="movie-detail-player-section">
-          <div className="movie-detail-container">
-            <div className="movie-detail-iframe-wrapper">
-              <iframe
-                src={getIframeUrl(kinopoiskId)}
-                allowFullScreen
-                className="movie-detail-iframe"
-                title={`${title} - Player`}
-              />
-            </div>
           </div>
         </div>
       )}
