@@ -41,6 +41,7 @@ export default function MovieDetail() {
   const [showTrailer, setShowTrailer] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
 
   // Detect if we're on a TV or Movie page
   const isTV = location.pathname.includes('/tv/');
@@ -133,6 +134,28 @@ export default function MovieDetail() {
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [showGallery, images]);
 
+  // Scroll animation for backdrop image
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    // Throttle scroll events for better performance
+    let ticking = false;
+    const scrollListener = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', scrollListener, { passive: true });
+    return () => window.removeEventListener('scroll', scrollListener);
+  }, []);
+
   if (isLoading) {
     return <UILoading tip={`Loading ${isTV ? 'TV series' : 'movie'} details...`} />;
   }
@@ -148,28 +171,28 @@ export default function MovieDetail() {
   // Extract data (works for both movie and TV)
   const title = data.title || data.name || "Unknown";
   const overview = data.overview || "";
-  
+
   // Date handling
   const releaseDate = data.release_date || data.first_air_date || "";
   const lastAirDate = data.last_air_date || "";
   const year = releaseDate ? new Date(releaseDate).getFullYear() : null;
   const endYear = lastAirDate && isTV ? new Date(lastAirDate).getFullYear() : null;
-  
+
   // Runtime
   const runtime = data.runtime || data.episode_run_time?.[0] || 0;
-  
+
   // Rating
   const rating = data.vote_average ? (data.vote_average / 10) * 5 : 0;
   const ratingValue = data.vote_average?.toFixed(1) || "N/A";
-  
+
   // Common fields
   const genres = data.genres || [];
   const tagline = data.tagline || "";
-  
+
   // Movie-specific fields
   const budget = data.budget || 0;
   const revenue = data.revenue || 0;
-  
+
   // TV-specific fields
   const numberOfSeasons = data.number_of_seasons || 0;
   const numberOfEpisodes = data.number_of_episodes || 0;
@@ -209,8 +232,8 @@ export default function MovieDetail() {
   const galleryImages = images?.backdrops?.slice(0, 4) || [];
   const allGalleryImages = images?.backdrops || [];
 
-  // Similar items
-  const similarItemsList = similarItems?.results?.slice(0, 5) || [];
+  // Similar items - show all
+  const similarItemsList = similarItems?.results || [];
 
   // Production companies
   const productionCompanies = data.production_companies?.slice(0, 3) || [];
@@ -225,6 +248,13 @@ export default function MovieDetail() {
     setShowGallery(false);
   };
 
+  // Calculate scroll-based transforms
+  const parallaxOffset = scrollY * 0.5; // Parallax effect
+  const scale = 1 + scrollY * 0.0003; // Zoom effect
+  const backdropOpacity = Math.max(0, 1 - scrollY / 600); // Fade out effect
+  const contentSlideUp = -scrollY * 0.8; // Content moves up faster
+  const contentOpacity = Math.max(0, 1 - scrollY / 400); // Content fades out sooner
+
   return (
     <div className="movie-detail-page">
       {/* Hero Section with Backdrop and Play Button */}
@@ -235,13 +265,23 @@ export default function MovieDetail() {
               src={backdropPath}
               alt={title}
               className="movie-detail-backdrop-image"
+              style={{
+                transform: `translateY(${parallaxOffset}px) scale(${scale})`,
+                opacity: backdropOpacity,
+              }}
             />
             <div className="movie-detail-backdrop-overlay" />
           </>
         )}
 
         {/* Hero Bottom Bar */}
-        <div className="movie-detail-hero-bottom">
+        <div
+          className="movie-detail-hero-bottom"
+          style={{
+            transform: `translateX(-50%) translateY(${contentSlideUp}px)`,
+            opacity: contentOpacity,
+          }}
+        >
           <div className="movie-detail-hero-title">
             <h1>{title} {year && `(${year}${isTV && endYear && endYear !== year ? ` - ${endYear}` : ""})`}</h1>
           </div>
@@ -282,8 +322,8 @@ export default function MovieDetail() {
 
             {/* Previous Button */}
             {allGalleryImages.length > 1 && (
-              <button 
-                className="movie-detail-gallery-prev" 
+              <button
+                className="movie-detail-gallery-prev"
                 onClick={() => setCurrentImageIndex((prev) => (prev - 1 + allGalleryImages.length) % allGalleryImages.length)}
               >
                 <LeftOutlined />
@@ -301,8 +341,8 @@ export default function MovieDetail() {
 
             {/* Next Button */}
             {allGalleryImages.length > 1 && (
-              <button 
-                className="movie-detail-gallery-next" 
+              <button
+                className="movie-detail-gallery-next"
                 onClick={() => setCurrentImageIndex((prev) => (prev + 1) % allGalleryImages.length)}
               >
                 <RightOutlined />
@@ -507,8 +547,8 @@ export default function MovieDetail() {
                 <Title level={4}>Gallery</Title>
                 <div className="movie-detail-gallery-grid">
                   {galleryImages.map((image, idx) => (
-                    <div 
-                      key={idx} 
+                    <div
+                      key={idx}
                       className="movie-detail-gallery-item"
                       onClick={() => openGallery(idx)}
                     >
@@ -520,7 +560,7 @@ export default function MovieDetail() {
                     </div>
                   ))}
                   {allGalleryImages.length > 4 && (
-                    <div 
+                    <div
                       className="movie-detail-gallery-more"
                       onClick={() => openGallery(4)}
                     >
@@ -542,9 +582,6 @@ export default function MovieDetail() {
             <Title level={3} className="movie-detail-similar-title">
               <PlayCircleOutlined /> {isTV ? 'Similar TV Shows' : 'Similar Movies'}
             </Title>
-            <Link to={isTV ? "/tv/popular" : "/movies/popular"} className="movie-detail-similar-link">
-              Item for Species <RightOutlined />
-            </Link>
           </div>
           <div className="movie-detail-similar-grid">
             {similarItemsList.map((similarItem) => {

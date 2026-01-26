@@ -29,7 +29,7 @@ function useCurrentCategory() {
   const { pathname } = useLocation();
   // Remove locale prefix for matching
   const pathWithoutLocale = pathname.replace(/^\/(en|ru)/, "") || pathname;
-  
+
   // More precise matching based on exact route paths
   if (pathWithoutLocale === "/filter") return "filter";
   if (pathWithoutLocale === "/movies/popular" || pathWithoutLocale === "/tv/popular") return "popular";
@@ -142,8 +142,8 @@ export function AppHeader() {
     <>
       <Header className="app-header">
         {/* Logo */}
-        <Link 
-          to={getLocalizedPath("/movies/popular")} 
+        <Link
+          to={getLocalizedPath("/movies/popular")}
           className="header-logo-link"
         >
           <div className="header-logo-icon">
@@ -204,9 +204,9 @@ export function AppHeader() {
           />
 
           {/* Desktop: User Menu or Auth Buttons */}
-          {isAuthenticated ? (
-            <Dropdown 
-              menu={{ items: userMenuItems }} 
+{/*          {isAuthenticated ? (
+            <Dropdown
+              menu={{ items: userMenuItems }}
               placement="bottomRight"
               trigger={["click"]}
               className="header-desktop-only"
@@ -229,7 +229,7 @@ export function AppHeader() {
                 <Button type="primary" className="header-auth-button">{t("common.getStarted")}</Button>
               </Link>
             </Space>
-          )}
+          )}*/}
         </div>
       </Header>
 
@@ -300,7 +300,7 @@ export function AppHeader() {
           </div>
 
           {/* Mobile: Auth Buttons (if not authenticated) */}
-          {!isAuthenticated && (
+{/*          {!isAuthenticated && (
             <div className="mobile-menu-section">
               <div className="mobile-menu-label">{t("common.account")}</div>
               <Space direction="vertical" size="small" style={{ width: "100%" }}>
@@ -316,10 +316,10 @@ export function AppHeader() {
                 </Link>
               </Space>
             </div>
-          )}
+          )}*/}
 
           {/* Mobile: User Section - Only show when authenticated */}
-          {isAuthenticated && (
+{/*          {isAuthenticated && (
             <div className="mobile-menu-section mobile-menu-user-section">
               <div className="mobile-menu-label">{t("common.account")}</div>
               <div className="mobile-menu-user-info">
@@ -342,7 +342,7 @@ export function AppHeader() {
                 </Button>
               </div>
             </div>
-          )}
+          )}*/}
         </div>
       </Drawer>
     </>
