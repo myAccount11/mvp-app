@@ -31,6 +31,7 @@ function useCurrentCategory() {
   const pathWithoutLocale = pathname.replace(/^\/(en|ru)/, "") || pathname;
   
   // More precise matching based on exact route paths
+  if (pathWithoutLocale === "/filter") return "filter";
   if (pathWithoutLocale === "/movies/popular" || pathWithoutLocale === "/tv/popular") return "popular";
   if (pathWithoutLocale === "/movies/now-playing") return "now-playing";
   if (pathWithoutLocale === "/movies/upcoming") return "upcoming";
@@ -176,6 +177,12 @@ export function AppHeader() {
               {item.label}
             </Link>
           ))}
+          <Link
+            to={getLocalizedPath("/filter")}
+            className={`header-nav-button ${currentCategory === "filter" ? "header-nav-button-active" : ""}`}
+          >
+            {t("filter.filters")}
+          </Link>
         </nav>
 
         {/* Right side */}
@@ -282,6 +289,13 @@ export function AppHeader() {
                   {item.label}
                 </Link>
               ))}
+              <Link
+                to={getLocalizedPath("/filter")}
+                onClick={handleMenuLinkClick}
+                className={`mobile-menu-item ${currentCategory === "filter" ? "mobile-menu-item-active" : ""}`}
+              >
+                {t("filter.filters")}
+              </Link>
             </nav>
           </div>
 

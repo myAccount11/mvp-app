@@ -20,23 +20,28 @@ export default function FilterMovies() {
   const [mediaType, setMediaType] = useState("movies"); // "movies" or "tv"
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  
+
   // Filter states
   const [filters, setFilters] = useState({
     genres: [],
-    dateFrom: null,
-    dateTo: null,
+    years: [],
     ratingFrom: 0,
     ratingTo: 10,
     country: null,
+    actors: [],
+    directors: [],
+    sortBy: "popularity.desc", // Default sort
   });
 
   // Fetch genres and countries
-  const { data: movieGenres } = useGetMovieGenresQuery();
-  const { data: tvGenres } = useGetTVGenresQuery();
+  const { data: movieGenresData, isLoading: movieGenresLoading } = useGetMovieGenresQuery();
+  const { data: tvGenresData, isLoading: tvGenresLoading } = useGetTVGenresQuery();
   const { data: regions } = useGetWatchProviderRegionsQuery();
 
-  const genres = mediaType === "movies" ? movieGenres?.genres || [] : tvGenres?.genres || [];
+  // TMDB returns genres in a { genres: [...] } wrapper
+  const movieGenres = movieGenresData?.genres || [];
+  const tvGenres = tvGenresData?.genres || [];
+  const genres = mediaType === "movies" ? movieGenres : tvGenres;
 
   // Build query params for discover API
   const buildQueryParams = () => {
@@ -48,13 +53,26 @@ export default function FilterMovies() {
       params.with_genres = filters.genres;
     }
 
-    if (filters.dateFrom || filters.dateTo) {
+    if (filters.actors && filters.actors.length > 0) {
+      params.with_cast = filters.actors;
+    }
+
+    if (filters.directors && filters.directors.length > 0) {
+      params.with_crew = filters.directors;
+    }
+
+    // Convert selected years to date range
+    if (filters.years && filters.years.length > 0) {
+      const sortedYears = [...filters.years].sort((a, b) => a - b);
+      const earliestYear = sortedYears[0];
+      const latestYear = sortedYears[sortedYears.length - 1];
+      
       if (mediaType === "movies") {
-        if (filters.dateFrom) params.primary_release_date_gte = filters.dateFrom;
-        if (filters.dateTo) params.primary_release_date_lte = filters.dateTo;
+        params.primary_release_date_gte = `${earliestYear}-01-01`;
+        params.primary_release_date_lte = `${latestYear}-12-31`;
       } else {
-        if (filters.dateFrom) params.first_air_date_gte = filters.dateFrom;
-        if (filters.dateTo) params.first_air_date_lte = filters.dateTo;
+        params.first_air_date_gte = `${earliestYear}-01-01`;
+        params.first_air_date_lte = `${latestYear}-12-31`;
       }
     }
 
@@ -69,16 +87,21 @@ export default function FilterMovies() {
       params.with_origin_country = filters.country;
     }
 
+    // Add sort parameter
+    if (filters.sortBy) {
+      params.sort_by = filters.sortBy;
+    }
+
     return params;
   };
 
   const queryParams = buildQueryParams();
-  
+
   // Fetch filtered movies or TV
   const { data: moviesData, isLoading: moviesLoading } = useDiscoverMoviesQuery(queryParams, {
     skip: mediaType !== "movies",
   });
-  
+
   const { data: tvData, isLoading: tvLoading } = useDiscoverTVQuery(queryParams, {
     skip: mediaType !== "tv",
   });
@@ -106,11 +129,13 @@ export default function FilterMovies() {
   const handleClearFilters = () => {
     setFilters({
       genres: [],
-      dateFrom: null,
-      dateTo: null,
+      years: [],
       ratingFrom: 0,
       ratingTo: 10,
       country: null,
+      actors: [],
+      directors: [],
+      sortBy: "popularity.desc",
     });
   };
 
@@ -136,7 +161,7 @@ export default function FilterMovies() {
             gradient
             className="ui-fade-in"
           />
-          
+
           {/* Mobile: Filter button */}
           <Button
             type="primary"
@@ -164,7 +189,7 @@ export default function FilterMovies() {
               <>
                 <Row gutter={[16, 16]} className="filter-movies-grid">
                   {items.map((item) => (
-                    <Col key={item.id} xs={12} sm={8} md={6} lg={6} xl={4}>
+                    <Col key={item.id} xs={12} sm={8} md={6} lg={6} xl={6}>
                       <MovieCard movie={item} type={mediaType} />
                     </Col>
                   ))}

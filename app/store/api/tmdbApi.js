@@ -150,11 +150,21 @@ export const tmdbApi = createApi({
         },
       }),
     }),
+    searchPerson: builder.query({
+      query: ({ query, page = 1 }) => ({
+        url: "/search/person",
+        params: {
+          query,
+          page,
+          include_adult: false,
+        },
+      }),
+    }),
 
     // Discover endpoints with filters
     discoverMovies: builder.query({
       query: (params = {}) => {
-        const { page = 1, with_genres, primary_release_date_gte, primary_release_date_lte, "vote_average.gte": voteGte, "vote_average.lte": voteLte, with_origin_country, ...rest } = params;
+        const { page = 1, with_genres, primary_release_date_gte, primary_release_date_lte, "vote_average.gte": voteGte, "vote_average.lte": voteLte, with_origin_country, with_cast, with_crew, sort_by, ...rest } = params;
         const queryParams = { page, include_adult: false, ...rest };
         
         if (with_genres) queryParams.with_genres = Array.isArray(with_genres) ? with_genres.join(",") : with_genres;
@@ -163,6 +173,9 @@ export const tmdbApi = createApi({
         if (voteGte) queryParams["vote_average.gte"] = voteGte;
         if (voteLte) queryParams["vote_average.lte"] = voteLte;
         if (with_origin_country) queryParams.with_origin_country = Array.isArray(with_origin_country) ? with_origin_country.join(",") : with_origin_country;
+        if (with_cast) queryParams.with_cast = Array.isArray(with_cast) ? with_cast.join(",") : with_cast;
+        if (with_crew) queryParams.with_crew = Array.isArray(with_crew) ? with_crew.join(",") : with_crew;
+        if (sort_by) queryParams.sort_by = sort_by;
         
         return {
           url: "/discover/movie",
@@ -174,7 +187,7 @@ export const tmdbApi = createApi({
 
     discoverTV: builder.query({
       query: (params = {}) => {
-        const { page = 1, with_genres, first_air_date_gte, first_air_date_lte, "vote_average.gte": voteGte, "vote_average.lte": voteLte, with_origin_country, ...rest } = params;
+        const { page = 1, with_genres, first_air_date_gte, first_air_date_lte, "vote_average.gte": voteGte, "vote_average.lte": voteLte, with_origin_country, with_cast, with_crew, sort_by, ...rest } = params;
         const queryParams = { page, include_adult: false, ...rest };
         
         if (with_genres) queryParams.with_genres = Array.isArray(with_genres) ? with_genres.join(",") : with_genres;
@@ -183,6 +196,9 @@ export const tmdbApi = createApi({
         if (voteGte) queryParams["vote_average.gte"] = voteGte;
         if (voteLte) queryParams["vote_average.lte"] = voteLte;
         if (with_origin_country) queryParams.with_origin_country = Array.isArray(with_origin_country) ? with_origin_country.join(",") : with_origin_country;
+        if (with_cast) queryParams.with_cast = Array.isArray(with_cast) ? with_cast.join(",") : with_cast;
+        if (with_crew) queryParams.with_crew = Array.isArray(with_crew) ? with_crew.join(",") : with_crew;
+        if (sort_by) queryParams.sort_by = sort_by;
         
         return {
           url: "/discover/tv",
@@ -194,15 +210,21 @@ export const tmdbApi = createApi({
 
     // Genres endpoints
     getMovieGenres: builder.query({
-      query: () => "/genre/movie/list",
+      query: () => ({
+        url: "/genre/movie/list",
+      }),
     }),
     getTVGenres: builder.query({
-      query: () => "/genre/tv/list",
+      query: () => ({
+        url: "/genre/tv/list",
+      }),
     }),
 
     // Countries/Regions endpoint (using watch providers for countries list)
     getWatchProviderRegions: builder.query({
-      query: () => "/watch/providers/regions",
+      query: () => ({
+        url: "/watch/providers/regions",
+      }),
     }),
   }),
 });
@@ -222,6 +244,7 @@ export const {
   useGetTvDetailsQuery,
   useGetTrendingAllQuery,
   useSearchMultiQuery,
+  useSearchPersonQuery,
   useDiscoverMoviesQuery,
   useDiscoverTVQuery,
   useGetMovieGenresQuery,

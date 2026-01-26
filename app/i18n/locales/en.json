@@ -114,6 +114,38 @@
     "dontHaveAccount": "Don't have an account?",
     "signUpNow": "Sign up now",
     "signInNow": "Sign in now"
+  },
+  "filter": {
+    "filterMovies": "Filter Movies",
+    "filterTV": "Filter TV Series",
+    "filters": "Filters",
+    "mediaType": "Media Type",
+    "sortBy": "Sort By",
+    "genres": "Genres",
+    "selectGenres": "Select genres",
+    "releaseDate": "Release Date",
+    "airDate": "Air Date",
+    "selectYears": "Select years",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "rating": "Rating",
+    "actors": "Actors",
+    "searchActors": "Search actors",
+    "directors": "Directors",
+    "searchDirectors": "Search directors",
+    "country": "Country",
+    "selectCountry": "Select country",
+    "clearFilters": "Clear Filters",
+    "sort": {
+      "popularityDesc": "Popularity Descending",
+      "popularityAsc": "Popularity Ascending",
+      "ratingDesc": "Rating Descending",
+      "ratingAsc": "Rating Ascending",
+      "releaseDateDesc": "Release Date Descending",
+      "releaseDateAsc": "Release Date Ascending",
+      "titleAZ": "Title (A-Z)",
+      "titleZA": "Title (Z-A)"
+    }
   }
 }
 

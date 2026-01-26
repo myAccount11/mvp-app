@@ -1,0 +1,58 @@
+/* Person Search Component Styles */
+
+.person-search-wrapper {
+  width: 100%;
+}
+
+.person-search-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.person-search-department {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.person-search-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+}
+
+.person-search-tag,
+.person-search-selected {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+}
+
+.person-search-tag-close {
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  margin-left: 4px;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.person-search-tag-close:hover {
+  color: var(--color-text);
+}
+
+.person-search-selected {
+  margin-top: var(--spacing-sm);
+  width: 100%;
+}

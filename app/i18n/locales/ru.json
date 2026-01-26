@@ -114,6 +114,38 @@
     "dontHaveAccount": "Нет аккаунта?",
     "signUpNow": "Зарегистрируйтесь сейчас",
     "signInNow": "Войдите сейчас"
+  },
+  "filter": {
+    "filterMovies": "Фильтровать фильмы",
+    "filterTV": "Фильтровать сериалы",
+    "filters": "Фильтры",
+    "mediaType": "Тип контента",
+    "sortBy": "Сортировка",
+    "genres": "Жанры",
+    "selectGenres": "Выберите жанры",
+    "releaseDate": "Дата выхода",
+    "airDate": "Дата выхода",
+    "selectYears": "Выберите годы",
+    "dateFrom": "С",
+    "dateTo": "По",
+    "rating": "Рейтинг",
+    "actors": "Актёры",
+    "searchActors": "Поиск актёров",
+    "directors": "Режиссёры",
+    "searchDirectors": "Поиск режиссёров",
+    "country": "Страна",
+    "selectCountry": "Выберите страну",
+    "clearFilters": "Очистить фильтры",
+    "sort": {
+      "popularityDesc": "Популярность (по убыванию)",
+      "popularityAsc": "Популярность (по возрастанию)",
+      "ratingDesc": "Рейтинг (по убыванию)",
+      "ratingAsc": "Рейтинг (по возрастанию)",
+      "releaseDateDesc": "Дата выхода (по убыванию)",
+      "releaseDateAsc": "Дата выхода (по возрастанию)",
+      "titleAZ": "Название (А-Я)",
+      "titleZA": "Название (Я-А)"
+    }
   }
 }
 
