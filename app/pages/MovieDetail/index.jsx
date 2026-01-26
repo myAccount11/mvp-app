@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router";
+import { useParams, Link, useLocation } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { Row, Col, Typography, Rate, Tag, Space, Divider, Button, Avatar } from "antd";
 import {
@@ -11,12 +11,17 @@ import {
   SoundOutlined,
   PlusOutlined,
   UserOutlined,
-  RightOutlined
+  RightOutlined,
+  LeftOutlined,
+  CloseOutlined
 } from "@ant-design/icons";
 import {
   useGetMovieDetailsQuery,
   useGetSimilarMoviesQuery,
-  useGetMovieImagesQuery
+  useGetMovieImagesQuery,
+  useGetTvDetailsQuery,
+  useGetSimilarTVQuery,
+  useGetTVImagesQuery
 } from "../../store/api/tmdbApi";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
 import { getIframeUrl } from "../../services/api/iframeConfig";
@@ -29,31 +34,57 @@ const { Title, Text, Paragraph } = Typography;
 
 export default function MovieDetail() {
   const { id } = useParams();
-  const movieId = parseInt(id, 10);
+  const location = useLocation();
+  const itemId = parseInt(id, 10);
   const hasScrapedRef = useRef(false);
   const [kinopoiskId, setKinopoiskId] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const { data: movie, isLoading, error } = useGetMovieDetailsQuery(movieId, {
-    skip: !movieId || isNaN(movieId),
+  // Detect if we're on a TV or Movie page
+  const isTV = location.pathname.includes('/tv/');
+
+  // Conditionally use Movie or TV API hooks
+  const { data: movieData, isLoading: movieLoading, error: movieError } = useGetMovieDetailsQuery(itemId, {
+    skip: !itemId || isNaN(itemId) || isTV,
   });
 
-  const { data: similarMovies } = useGetSimilarMoviesQuery(movieId, {
-    skip: !movieId || isNaN(movieId),
+  const { data: tvData, isLoading: tvLoading, error: tvError } = useGetTvDetailsQuery(itemId, {
+    skip: !itemId || isNaN(itemId) || !isTV,
   });
 
-  const { data: movieImages } = useGetMovieImagesQuery(movieId, {
-    skip: !movieId || isNaN(movieId),
+  const { data: similarMovies } = useGetSimilarMoviesQuery(itemId, {
+    skip: !itemId || isNaN(itemId) || isTV,
   });
 
-  // Run Kinopoisk scraper when movie data is loaded
+  const { data: similarTV } = useGetSimilarTVQuery(itemId, {
+    skip: !itemId || isNaN(itemId) || !isTV,
+  });
+
+  const { data: movieImages } = useGetMovieImagesQuery(itemId, {
+    skip: !itemId || isNaN(itemId) || isTV,
+  });
+
+  const { data: tvImages } = useGetTVImagesQuery(itemId, {
+    skip: !itemId || isNaN(itemId) || !isTV,
+  });
+
+  // Use the appropriate data based on type
+  const data = isTV ? tvData : movieData;
+  const isLoading = isTV ? tvLoading : movieLoading;
+  const error = isTV ? tvError : movieError;
+  const images = isTV ? tvImages : movieImages;
+  const similarItems = isTV ? similarTV : similarMovies;
+
+  // Run Kinopoisk scraper when data is loaded
   useEffect(() => {
-    if (hasScrapedRef.current || !movie || isLoading) {
+    if (hasScrapedRef.current || !data || isLoading) {
       return;
     }
 
-    // Get original title from movie data
-    const originalTitle = movie.original_title || movie.title;
+    // Get original title from data (works for both movie and TV)
+    const originalTitle = data.original_title || data.title || data.original_name || data.name;
 
     if (originalTitle) {
       hasScrapedRef.current = true;
@@ -62,69 +93,110 @@ export default function MovieDetail() {
       const fetchKinopoiskId = async () => {
         try {
           const response = await fetch(`/api/kinopoisk?title=${encodeURIComponent(originalTitle)}`);
-          const data = await response.json();
+          const result = await response.json();
 
-          if (data.success && data.dataId) {
-            console.log(`✅ Kinopoisk ID for "${originalTitle}": ${data.dataId}`);
-            setKinopoiskId(data.dataId);
+          if (result.success && result.dataId) {
+            console.log(`✅ Kinopoisk ID for "${originalTitle}": ${result.dataId}`);
+            setKinopoiskId(result.dataId);
           } else {
             console.log(`⚠️  No Kinopoisk ID found for "${originalTitle}"`);
           }
-        } catch (error) {
-          console.error(`❌ Error fetching Kinopoisk ID for "${originalTitle}":`, error);
+        } catch (err) {
+          console.error(`❌ Error fetching Kinopoisk ID for "${originalTitle}":`, err);
         }
       };
 
       fetchKinopoiskId();
     }
-  }, [movie, isLoading]);
+  }, [data, isLoading]);
+
+  // Keyboard navigation for gallery - must be before any conditional returns
+  useEffect(() => {
+    if (!showGallery) return;
+
+    const allImages = images?.backdrops || [];
+    if (allImages.length === 0) return;
+
+    const handleKeyPress = (e) => {
+      if (e.key === 'ArrowRight') {
+        setCurrentImageIndex((prev) => (prev + 1) % allImages.length);
+      }
+      if (e.key === 'ArrowLeft') {
+        setCurrentImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
+      }
+      if (e.key === 'Escape') {
+        setShowGallery(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [showGallery, images]);
 
   if (isLoading) {
-    return <UILoading tip="Loading movie details..." />;
+    return <UILoading tip={`Loading ${isTV ? 'TV series' : 'movie'} details...`} />;
   }
 
-  if (error || !movie) {
+  if (error || !data) {
     return (
       <div className="ui-error-container">
-        <UIEmpty description="Movie not found" />
+        <UIEmpty description={`${isTV ? 'TV series' : 'Movie'} not found`} />
       </div>
     );
   }
 
-  // Extract data
-  const title = movie.title || "Unknown";
-  const overview = movie.overview || "";
-  const releaseDate = movie.release_date || "";
+  // Extract data (works for both movie and TV)
+  const title = data.title || data.name || "Unknown";
+  const overview = data.overview || "";
+  
+  // Date handling
+  const releaseDate = data.release_date || data.first_air_date || "";
+  const lastAirDate = data.last_air_date || "";
   const year = releaseDate ? new Date(releaseDate).getFullYear() : null;
-  const runtime = movie.runtime || 0;
-  const rating = movie.vote_average ? (movie.vote_average / 10) * 5 : 0;
-  const ratingValue = movie.vote_average?.toFixed(1) || "N/A";
-  const genres = movie.genres || [];
-  const tagline = movie.tagline || "";
-  const budget = movie.budget || 0;
-  const revenue = movie.revenue || 0;
+  const endYear = lastAirDate && isTV ? new Date(lastAirDate).getFullYear() : null;
+  
+  // Runtime
+  const runtime = data.runtime || data.episode_run_time?.[0] || 0;
+  
+  // Rating
+  const rating = data.vote_average ? (data.vote_average / 10) * 5 : 0;
+  const ratingValue = data.vote_average?.toFixed(1) || "N/A";
+  
+  // Common fields
+  const genres = data.genres || [];
+  const tagline = data.tagline || "";
+  
+  // Movie-specific fields
+  const budget = data.budget || 0;
+  const revenue = data.revenue || 0;
+  
+  // TV-specific fields
+  const numberOfSeasons = data.number_of_seasons || 0;
+  const numberOfEpisodes = data.number_of_episodes || 0;
+  const status = data.status || "";
+  const creators = data.created_by || [];
 
   // Images
-  const backdropPath = movie.backdrop_path
-    ? getTmdbImageUrl(movie.backdrop_path, "original")
+  const backdropPath = data.backdrop_path
+    ? getTmdbImageUrl(data.backdrop_path, "original")
     : null;
-  const posterPath = movie.poster_path
-    ? getTmdbImageUrl(movie.poster_path, "w500")
+  const posterPath = data.poster_path
+    ? getTmdbImageUrl(data.poster_path, "w500")
     : null;
 
   // Credits (from append_to_response or separate call)
-  const credits = movie.credits || {};
+  const credits = data.credits || {};
   const cast = credits.cast || [];
   const crew = credits.crew || [];
 
-  // Get director, writer, and producers
+  // Get director/creator, writer, and producers
   const director = crew.find((person) => person.job === "Director");
   const writer = crew.find((person) => person.job === "Writer" || person.job === "Screenplay");
   const producers = crew.filter((person) => person.job === "Producer").slice(0, 3);
   const topCast = cast.slice(0, 6); // Top 6 cast members for main display
 
   // Videos (from append_to_response)
-  const videos = movie.videos?.results || [];
+  const videos = data.videos?.results || [];
   const trailer = videos.find(
     (video) => video.type === "Trailer" && video.site === "YouTube"
   );
@@ -134,13 +206,24 @@ export default function MovieDetail() {
   const mainVideo = trailer || teaser || videos[0];
 
   // Gallery images
-  const galleryImages = movieImages?.backdrops?.slice(0, 4) || [];
+  const galleryImages = images?.backdrops?.slice(0, 4) || [];
+  const allGalleryImages = images?.backdrops || [];
 
-  // Similar movies
-  const similarMoviesList = similarMovies?.results?.slice(0, 5) || [];
+  // Similar items
+  const similarItemsList = similarItems?.results?.slice(0, 5) || [];
 
   // Production companies
-  const productionCompanies = movie.production_companies?.slice(0, 3) || [];
+  const productionCompanies = data.production_companies?.slice(0, 3) || [];
+
+  // Gallery handlers
+  const openGallery = (index) => {
+    setCurrentImageIndex(index);
+    setShowGallery(true);
+  };
+
+  const closeGallery = () => {
+    setShowGallery(false);
+  };
 
   return (
     <div className="movie-detail-page">
@@ -160,7 +243,7 @@ export default function MovieDetail() {
         {/* Hero Bottom Bar */}
         <div className="movie-detail-hero-bottom">
           <div className="movie-detail-hero-title">
-            <h1>{title} {year && `(${year})`}</h1>
+            <h1>{title} {year && `(${year}${isTV && endYear && endYear !== year ? ` - ${endYear}` : ""})`}</h1>
           </div>
           <div className="movie-detail-hero-actions">
             <Button className="movie-detail-hero-btn" icon={<StarOutlined />}>
@@ -184,6 +267,52 @@ export default function MovieDetail() {
             <button className="movie-detail-close-btn" onClick={() => setShowTrailer(false)}>
               ×
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Gallery Slideshow Modal */}
+      {showGallery && allGalleryImages.length > 0 && (
+        <div className="movie-detail-gallery-modal" onClick={closeGallery}>
+          <div className="movie-detail-gallery-modal-content" onClick={(e) => e.stopPropagation()}>
+            {/* Close Button */}
+            <button className="movie-detail-gallery-close" onClick={closeGallery}>
+              <CloseOutlined />
+            </button>
+
+            {/* Previous Button */}
+            {allGalleryImages.length > 1 && (
+              <button 
+                className="movie-detail-gallery-prev" 
+                onClick={() => setCurrentImageIndex((prev) => (prev - 1 + allGalleryImages.length) % allGalleryImages.length)}
+              >
+                <LeftOutlined />
+              </button>
+            )}
+
+            {/* Image */}
+            <div className="movie-detail-gallery-image-wrapper">
+              <img
+                src={getTmdbImageUrl(allGalleryImages[currentImageIndex].file_path, "original")}
+                alt={`${title} screenshot ${currentImageIndex + 1}`}
+                className="movie-detail-gallery-modal-image"
+              />
+            </div>
+
+            {/* Next Button */}
+            {allGalleryImages.length > 1 && (
+              <button 
+                className="movie-detail-gallery-next" 
+                onClick={() => setCurrentImageIndex((prev) => (prev + 1) % allGalleryImages.length)}
+              >
+                <RightOutlined />
+              </button>
+            )}
+
+            {/* Image Counter */}
+            <div className="movie-detail-gallery-counter">
+              {currentImageIndex + 1} / {allGalleryImages.length}
+            </div>
           </div>
         </div>
       )}
@@ -241,7 +370,7 @@ export default function MovieDetail() {
             <div className="movie-detail-header">
               <div className="movie-detail-title-row">
                 <h2 className="movie-detail-main-title">{title}</h2>
-                <Tag className="movie-detail-badge">CINEMA</Tag>
+                <Tag className="movie-detail-badge">{isTV ? 'TV SERIES' : 'CINEMA'}</Tag>
               </div>
               {tagline && <p className="movie-detail-subtitle">{tagline}</p>}
             </div>
@@ -256,7 +385,8 @@ export default function MovieDetail() {
                 <span className="movie-detail-imdb-badge">IMDB</span>
               </div>
               <div className="movie-detail-meta-info">
-                <span>{runtime} min</span>
+                {runtime > 0 && <span>{runtime} {isTV ? 'min/ep' : 'min'}</span>}
+                {isTV && numberOfSeasons > 0 && <span>{numberOfSeasons} {numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>}
                 {genres.slice(0, 3).map((genre, idx) => (
                   <span key={genre.id}>
                     {idx > 0 && " · "}
@@ -271,10 +401,16 @@ export default function MovieDetail() {
             <div className="movie-detail-details">
               <Title level={4}>Details</Title>
               <div className="movie-detail-details-grid">
-                {director && (
+                {!isTV && director && (
                   <div className="movie-detail-detail-item">
                     <Text strong>Director:</Text>
                     <Text>{director.name}</Text>
+                  </div>
+                )}
+                {isTV && creators.length > 0 && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>Creator:</Text>
+                    <Text>{creators.map(c => c.name).join(", ")}</Text>
                   </div>
                 )}
                 {writer && (
@@ -291,20 +427,26 @@ export default function MovieDetail() {
                 )}
                 {releaseDate && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Release Date:</Text>
+                    <Text strong>{isTV ? 'First Air Date:' : 'Release Date:'}</Text>
                     <Text>{new Date(releaseDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</Text>
                   </div>
                 )}
-                {revenue > 0 && (
+                {!isTV && revenue > 0 && (
                   <div className="movie-detail-detail-item">
                     <Text strong>Box Office:</Text>
                     <Text>${revenue.toLocaleString()} USD</Text>
                   </div>
                 )}
-                {movie.original_language && (
+                {isTV && status && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>TrafilmNet:</Text>
-                    <Text>{movie.original_language.toUpperCase()}</Text>
+                    <Text strong>Status:</Text>
+                    <Text>{status}</Text>
+                  </div>
+                )}
+                {data.original_language && (
+                  <div className="movie-detail-detail-item">
+                    <Text strong>{isTV ? 'Language:' : 'TrafilmNet:'}</Text>
+                    <Text>{data.original_language.toUpperCase()}</Text>
                   </div>
                 )}
               </div>
@@ -365,7 +507,11 @@ export default function MovieDetail() {
                 <Title level={4}>Gallery</Title>
                 <div className="movie-detail-gallery-grid">
                   {galleryImages.map((image, idx) => (
-                    <div key={idx} className="movie-detail-gallery-item">
+                    <div 
+                      key={idx} 
+                      className="movie-detail-gallery-item"
+                      onClick={() => openGallery(idx)}
+                    >
                       <img
                         src={getTmdbImageUrl(image.file_path, "w300")}
                         alt={`${title} screenshot ${idx + 1}`}
@@ -373,9 +519,15 @@ export default function MovieDetail() {
                       />
                     </div>
                   ))}
-                  <div className="movie-detail-gallery-more">
-                    <PlusOutlined />
-                  </div>
+                  {allGalleryImages.length > 4 && (
+                    <div 
+                      className="movie-detail-gallery-more"
+                      onClick={() => openGallery(4)}
+                    >
+                      <PlusOutlined />
+                      <span>{allGalleryImages.length - 4} more</span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -383,37 +535,38 @@ export default function MovieDetail() {
         </div>
       </div>
 
-      {/* Similar Movies Section */}
-      {similarMoviesList.length > 0 && (
+      {/* Similar Movies/TV Shows Section */}
+      {similarItemsList.length > 0 && (
         <div className="movie-detail-similar-section">
           <div className="movie-detail-similar-header">
             <Title level={3} className="movie-detail-similar-title">
-              <PlayCircleOutlined /> Similar Movies
+              <PlayCircleOutlined /> {isTV ? 'Similar TV Shows' : 'Similar Movies'}
             </Title>
-            <Link to="/movies/popular" className="movie-detail-similar-link">
+            <Link to={isTV ? "/tv/popular" : "/movies/popular"} className="movie-detail-similar-link">
               Item for Species <RightOutlined />
             </Link>
           </div>
           <div className="movie-detail-similar-grid">
-            {similarMoviesList.map((similarMovie) => {
-              const similarPoster = similarMovie.poster_path
-                ? getTmdbImageUrl(similarMovie.poster_path, "w300")
+            {similarItemsList.map((similarItem) => {
+              const similarPoster = similarItem.poster_path
+                ? getTmdbImageUrl(similarItem.poster_path, "w300")
                 : null;
-              const similarYear = similarMovie.release_date
-                ? new Date(similarMovie.release_date).getFullYear()
+              const similarYear = (isTV ? similarItem.first_air_date : similarItem.release_date)
+                ? new Date(isTV ? similarItem.first_air_date : similarItem.release_date).getFullYear()
                 : null;
-              const similarRating = similarMovie.vote_average?.toFixed(1) || "N/A";
+              const similarRating = similarItem.vote_average?.toFixed(1) || "N/A";
+              const similarTitle = similarItem.title || similarItem.name;
 
               return (
                 <Link
-                  key={similarMovie.id}
-                  to={`/movie/${similarMovie.id}`}
+                  key={similarItem.id}
+                  to={`/${isTV ? 'tv' : 'movie'}/${similarItem.id}`}
                   className="movie-detail-similar-card"
                 >
                   {similarPoster ? (
                     <img
                       src={similarPoster}
-                      alt={similarMovie.title}
+                      alt={similarTitle}
                       className="movie-detail-similar-poster"
                     />
                   ) : (
@@ -423,7 +576,7 @@ export default function MovieDetail() {
                   )}
                   <div className="movie-detail-similar-info">
                     <h4 className="movie-detail-similar-movie-title">
-                      {similarMovie.title}
+                      {similarTitle}
                     </h4>
                     <div className="movie-detail-similar-meta">
                       <span className="movie-detail-similar-year">

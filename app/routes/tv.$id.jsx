@@ -1,4 +1,4 @@
-import TVDetail from "../pages/TVDetail/index.jsx";
+import MovieDetail from "../pages/MovieDetail/index.jsx";
 
 export function meta() {
   return [
@@ -7,5 +7,5 @@ export function meta() {
   ];
 }
 
-export default TVDetail;
+export default MovieDetail;
 

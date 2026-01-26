@@ -82,9 +82,11 @@
 .movie-detail-hero-bottom {
   position: absolute;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 3;
+  width: 100%;
+  max-width: 1400px;
   padding: 24px 48px;
   display: flex;
   justify-content: space-between;
@@ -168,6 +170,141 @@
 
 .movie-detail-close-btn:hover {
   transform: scale(1.2);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Gallery Slideshow Modal
+   ───────────────────────────────────────────────────────────── */
+
+.movie-detail-gallery-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.98);
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  animation: fadeIn 0.3s ease;
+}
+
+.movie-detail-gallery-modal-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.movie-detail-gallery-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.movie-detail-gallery-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: rotate(90deg);
+}
+
+.movie-detail-gallery-prev,
+.movie-detail-gallery-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.movie-detail-gallery-prev {
+  left: 40px;
+}
+
+.movie-detail-gallery-next {
+  right: 40px;
+}
+
+.movie-detail-gallery-prev:hover,
+.movie-detail-gallery-next:hover {
+  background: rgba(99, 102, 241, 0.3);
+  border-color: rgba(99, 102, 241, 0.6);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.movie-detail-gallery-image-wrapper {
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.movie-detail-gallery-modal-image {
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  animation: scaleIn 0.3s ease;
+}
+
+.movie-detail-gallery-counter {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 500;
+  z-index: 10;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -507,8 +644,10 @@
   border: 2px dashed rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -521,6 +660,12 @@
 .movie-detail-gallery-more .anticon {
   font-size: 24px;
   color: rgba(255, 255, 255, 0.5);
+}
+
+.movie-detail-gallery-more span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -818,6 +963,44 @@
 
   .movie-detail-player-section {
     padding: 32px 16px;
+  }
+
+  /* Gallery Modal Mobile */
+  .movie-detail-gallery-modal {
+    padding: 20px;
+  }
+
+  .movie-detail-gallery-close {
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .movie-detail-gallery-prev,
+  .movie-detail-gallery-next {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .movie-detail-gallery-prev {
+    left: 10px;
+  }
+
+  .movie-detail-gallery-next {
+    right: 10px;
+  }
+
+  .movie-detail-gallery-counter {
+    bottom: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .movie-detail-gallery-modal-image {
+    max-height: calc(100vh - 80px);
   }
 }
 
