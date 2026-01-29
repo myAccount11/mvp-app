@@ -8,7 +8,6 @@ export default function OnTheAirTV() {
 
   return (
     <>
-      <TrendingSlider />
       <MovieList
         title={t("media.onTheAir")}
         subtitle={t("media.onTheAirDescription")}

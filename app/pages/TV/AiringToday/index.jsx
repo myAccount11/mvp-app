@@ -8,7 +8,6 @@ export default function AiringTodayTV() {
 
   return (
     <>
-      <TrendingSlider />
       <MovieList
         title={t("media.airingToday")}
         subtitle={t("media.airingTodayDescription")}

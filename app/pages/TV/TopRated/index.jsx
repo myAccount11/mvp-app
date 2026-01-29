@@ -8,7 +8,6 @@ export default function TopRatedTV() {
 
   return (
     <>
-      <TrendingSlider />
       <MovieList
         title={t("media.topRatedTV")}
         subtitle={t("media.topRatedTVDescription")}
