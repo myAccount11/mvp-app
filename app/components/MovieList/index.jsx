@@ -75,7 +75,7 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
   const translatedSubtitle = subtitle ||
     `${totalResults.toLocaleString()} ${type === "movies" ? t("media.moviesAvailable") : t("media.tvSeriesAvailable")}`;
 
-  if (isLoading || isFetching) {
+  if (isLoading) {
     return (
       <div className="ui-page-width" ref={listContainerRef}>
         <SkeletonMovieGrid />
