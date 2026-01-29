@@ -34,6 +34,24 @@ export const links = () => [
   { rel: "stylesheet", href: interCssHref },
 ];
 
+/**
+ * Critical CSS for responsive visibility (header + filter page).
+ * Inlined so correct layout (desktop vs mobile) applies on first paint before
+ * component stylesheets load, avoiding flash of mobile UI on desktop reload.
+ */
+const CRITICAL_RESPONSIVE_CSS = `
+  .header-mobile-only,
+  .header-mobile-menu-button { display: none !important; }
+  .filter-mobile-button { display: none !important; }
+  @media (max-width: 991px) {
+    .header-desktop-only { display: none !important; }
+    .header-mobile-only,
+    .header-mobile-menu-button { display: inline-flex !important; }
+    .filter-mobile-button { display: inline-flex !important; }
+    .filter-sidebar-desktop { display: none !important; }
+  }
+`;
+
 export function Layout({ children }) {
   return (
     <html lang="en">
@@ -42,6 +60,7 @@ export function Layout({ children }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <style dangerouslySetInnerHTML={{ __html: CRITICAL_RESPONSIVE_CSS }} />
       </head>
       <body>
         {children}

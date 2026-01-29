@@ -3,6 +3,8 @@ import { createReadableStreamFromReadable } from "@react-router/node";
 import { PassThrough, Transform } from "node:stream";
 import { renderToPipeableStream } from "react-dom/server";
 import { ServerRouter } from "react-router";
+import { getLocaleFromPathname } from "./i18n/config";
+import i18n from "./i18n/config";
 
 /**
  * Fix AntD v5 "flash of unstyled content" on reload by extracting css-in-js
@@ -23,6 +25,16 @@ export default function handleRequest(
   routerContext,
   loadContext
 ) {
+  // Set i18n language from request URL so server-rendered HTML is in the
+  // correct language (avoids flash of Russian then English on /en/... reload)
+  try {
+    const url = new URL(request.url);
+    const locale = getLocaleFromPathname(url.pathname);
+    i18n.language = locale;
+  } catch (_) {
+    // keep default language if URL parsing fails
+  }
+
   // https://httpwg.org/specs/rfc9110.html#HEAD
   if (request.method.toUpperCase() === "HEAD") {
     return new Response(null, {

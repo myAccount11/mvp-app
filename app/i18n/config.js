@@ -19,6 +19,17 @@ export function getTmdbLanguageCode(locale) {
   return lang.tmdbCode;
 }
 
+/**
+ * Parse locale from pathname (e.g. /en/movies -> "en", /ru/tv -> "ru").
+ * Used on client (window.location.pathname) and server (request URL path) so
+ * first paint and API calls use the correct language without flash.
+ */
+export function getLocaleFromPathname(pathname) {
+  if (!pathname || typeof pathname !== "string") return DEFAULT_LANGUAGE;
+  const match = pathname.match(/^\/(en|ru)(\/|$)/);
+  return match && SUPPORTED_LANGUAGES[match[1]] ? match[1] : DEFAULT_LANGUAGE;
+}
+
 // Initialize i18n
 i18n
   .use(LanguageDetector)
