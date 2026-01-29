@@ -12,7 +12,7 @@ import {
   useGetTopRatedTVQuery,
 } from "../../store/api/tmdbApi";
 import { MovieCard } from "../../components/MovieCard";
-import { UIPageHeader, UILoading, UIEmpty } from "../../components/UIKit";
+import { UIPageHeader, SkeletonMovieGrid, UIEmpty } from "../../components/UIKit";
 import { designTokens } from "../../theme";
 import { useTranslation } from "../../i18n/hooks";
 
@@ -116,6 +116,14 @@ export default function Home() {
   const totalPages = data?.total_pages || 0;
   const totalResults = data?.total_results || 0;
 
+  if (isLoading || isFetching) {
+    return (
+      <div className="ui-page-width">
+        <SkeletonMovieGrid />
+      </div>
+    );
+  }
+
   return (
     <div className="ui-page-width">
       <UIPageHeader
@@ -125,9 +133,7 @@ export default function Home() {
         className="ui-fade-in"
       />
 
-      {isLoading || isFetching ? (
-        <UILoading tip={type === "movies" ? t("media.loadingMovies") : t("media.loadingTV")} />
-      ) : movies.length === 0 ? (
+      {movies.length === 0 ? (
         <UIEmpty description={type === "movies" ? t("media.noMoviesFound") : t("media.noTVFound")} />
       ) : (
         <>

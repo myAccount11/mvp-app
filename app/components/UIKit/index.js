@@ -14,6 +14,13 @@ export { UIAvatar } from "./UIAvatar";
 export { UIDivider } from "./UIDivider";
 export { UIEmpty } from "./UIEmpty";
 export { UILoading } from "./UILoading";
+export {
+  SkeletonMovieGrid,
+  SkeletonMovieDetail,
+  SkeletonFilterPage,
+  SkeletonFilterGrid,
+  SkeletonTrendingSlider,
+} from "./UISkeleton";
 export { UIBadge } from "./UIBadge";
 export { UIStatCard } from "./UIStatCard";
 

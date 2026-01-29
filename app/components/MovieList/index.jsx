@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Row, Col, Pagination, Typography } from "antd";
 import { MovieCard } from "../MovieCard";
-import { UIPageHeader, UILoading, UIEmpty } from "../UIKit";
+import { UIPageHeader, SkeletonMovieGrid, UIEmpty } from "../UIKit";
 import { designTokens } from "../../theme";
 import { useTranslation } from "../../i18n/hooks";
 
@@ -75,6 +75,14 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
   const translatedSubtitle = subtitle ||
     `${totalResults.toLocaleString()} ${type === "movies" ? t("media.moviesAvailable") : t("media.tvSeriesAvailable")}`;
 
+  if (isLoading || isFetching) {
+    return (
+      <div className="ui-page-width" ref={listContainerRef}>
+        <SkeletonMovieGrid />
+      </div>
+    );
+  }
+
   return (
     <div className="ui-page-width" ref={listContainerRef}>
       <UIPageHeader
@@ -84,9 +92,7 @@ export function MovieList({ title, subtitle, useQueryHook, type = "movies" }) {
         className="ui-fade-in"
       />
 
-      {isLoading || isFetching ? (
-        <UILoading tip={type === "movies" ? t("media.loadingMovies") : t("media.loadingTV")} />
-      ) : items.length === 0 ? (
+      {items.length === 0 ? (
         <UIEmpty description={type === "movies" ? t("media.noMoviesFound") : t("media.noTVFound")} />
       ) : (
         <>

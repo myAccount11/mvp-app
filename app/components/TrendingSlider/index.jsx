@@ -4,7 +4,7 @@ import { CalendarOutlined, StarOutlined, PlayCircleOutlined } from "@ant-design/
 import { Link } from "react-router";
 import { useGetTrendingAllQuery } from "../../store/api/tmdbApi";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
-import { UILoading } from "../UIKit";
+import { SkeletonTrendingSlider } from "../UIKit";
 import { useTranslation, useLocalizedPath } from "../../i18n/hooks";
 import "./trendingSlider.css";
 
@@ -32,7 +32,7 @@ export function TrendingSlider() {
     .slice(0, 10);
 
   if (isLoading || sliderItems.length === 0) {
-    return <UILoading tip={t("media.loadingDetails")} />;
+    return <SkeletonTrendingSlider />;
   }
 
   return (

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Row, Col, Drawer, Button, Space } from "antd";
 import { FilterOutlined } from "@ant-design/icons";
 import { MovieCard } from "../../components/MovieCard";
-import { UIPageHeader, UILoading, UIEmpty } from "../../components/UIKit";
+import { UIPageHeader, SkeletonFilterGrid, UIEmpty } from "../../components/UIKit";
 import { FilterSidebar } from "../../components/FilterSidebar";
 import {
   useDiscoverMoviesQuery,
@@ -182,7 +182,7 @@ export default function FilterMovies() {
           {/* Main Content */}
           <Col xs={24} lg={18}>
             {isLoading ? (
-              <UILoading tip={mediaType === "movies" ? t("media.loadingMovies") : t("media.loadingTV")} />
+              <SkeletonFilterGrid />
             ) : items.length === 0 ? (
               <UIEmpty description={mediaType === "movies" ? t("media.noMoviesFound") : t("media.noTVFound")} />
             ) : (

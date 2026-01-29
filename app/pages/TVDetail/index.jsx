@@ -21,7 +21,7 @@ import {
 } from "../../store/api/tmdbApi";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
 import { getIframeUrl } from "../../services/api/iframeConfig";
-import { UILoading, UIEmpty } from "../../components/UIKit";
+import { SkeletonMovieDetail, UIEmpty } from "../../components/UIKit";
 import { designTokens } from "../../theme";
 import { YouTubePlayer } from "../../components/YouTubePlayer";
 import "./tvDetail.css";
@@ -82,7 +82,7 @@ export default function TVDetail() {
   }, [tv, isLoading]);
 
   if (isLoading) {
-    return <UILoading tip={t("media.loadingTVDetails")} />;
+    return <SkeletonMovieDetail />;
   }
 
   if (error || !tv) {

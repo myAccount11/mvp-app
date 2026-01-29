@@ -1,0 +1,414 @@
+/* ─────────────────────────────────────────────────────────────
+   UI Skeleton - Dark theme, fixed heights to prevent layout jump
+   ───────────────────────────────────────────────────────────── */
+
+/* Ant Design Skeleton overrides for our dark theme */
+.ui-skeleton-movie-grid .ant-skeleton-content .ant-skeleton-title,
+.ui-skeleton-movie-grid .ant-skeleton-content .ant-skeleton-paragraph > li,
+.ui-skeleton-movie-grid .ant-skeleton-content .ant-skeleton-button,
+.ui-skeleton-movie-grid .ant-skeleton-content .ant-skeleton-input,
+.ui-skeleton-detail-page .ant-skeleton-content .ant-skeleton-title,
+.ui-skeleton-detail-page .ant-skeleton-content .ant-skeleton-paragraph > li,
+.ui-skeleton-detail-page .ant-skeleton-content .ant-skeleton-button,
+.ui-skeleton-detail-page .ant-skeleton-content .ant-skeleton-input,
+.ui-skeleton-filter-page .ant-skeleton-content .ant-skeleton-title,
+.ui-skeleton-filter-page .ant-skeleton-content .ant-skeleton-paragraph > li,
+.ui-skeleton-filter-page .ant-skeleton-content .ant-skeleton-button,
+.ui-skeleton-filter-page .ant-skeleton-content .ant-skeleton-input,
+.ui-skeleton-trending .ant-skeleton-content .ant-skeleton-title,
+.ui-skeleton-trending .ant-skeleton-content .ant-skeleton-paragraph > li,
+.ui-skeleton-trending .ant-skeleton-content .ant-skeleton-button,
+.ui-skeleton-trending .ant-skeleton-content .ant-skeleton-input {
+  background: linear-gradient(
+    90deg,
+    rgba(63, 63, 70, 0.6) 25%,
+    rgba(99, 102, 241, 0.15) 50%,
+    rgba(63, 63, 70, 0.6) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite !important;
+}
+
+.ui-skeleton-movie-grid .ant-skeleton-image,
+.ui-skeleton-detail-page .ant-skeleton-image,
+.ui-skeleton-filter-page .ant-skeleton-image,
+.ui-skeleton-trending .ant-skeleton-image {
+  background: rgba(63, 63, 70, 0.5) !important;
+}
+
+.ui-skeleton-movie-grid .ant-skeleton-avatar,
+.ui-skeleton-detail-page .ant-skeleton-avatar,
+.ui-skeleton-filter-page .ant-skeleton-avatar,
+.ui-skeleton-trending .ant-skeleton-avatar {
+  background: linear-gradient(
+    90deg,
+    rgba(63, 63, 70, 0.6) 25%,
+    rgba(99, 102, 241, 0.15) 50%,
+    rgba(63, 63, 70, 0.6) 75%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite !important;
+}
+
+@keyframes ui-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Skeleton Card (MovieCard placeholder) - fixed height
+   ───────────────────────────────────────────────────────────── */
+
+.ui-skeleton-card {
+  height: 100%;
+  min-height: 320px;
+  background: rgba(24, 24, 27, 0.5);
+  border-radius: var(--radius-md, 10px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Poster placeholder - 2:3 aspect, shimmer */
+.ui-skeleton-poster {
+  width: 100%;
+  padding-top: 150%;
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    rgba(63, 63, 70, 0.5) 25%,
+    rgba(99, 102, 241, 0.12) 50%,
+    rgba(63, 63, 70, 0.5) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md, 10px) var(--radius-md, 10px) 0 0;
+}
+
+.ui-skeleton-card-content {
+  padding: 8px 8px 12px;
+}
+
+.ui-skeleton-card-content .ant-skeleton-title {
+  margin-top: 0;
+  height: 20px;
+}
+
+.ui-skeleton-card-content .ant-skeleton-title + .ant-skeleton-title {
+  margin-top: 6px;
+  height: 14px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Skeleton Movie Grid (Home / MovieList)
+   ───────────────────────────────────────────────────────────── */
+
+.ui-skeleton-movie-grid {
+  width: 100%;
+  min-height: 1600px; /* ~5 rows of cards + header + pagination */
+  margin-top: 50px;
+}
+
+.ui-skeleton-page-header {
+  margin-bottom: 24px;
+}
+
+.ui-skeleton-page-header .ui-skeleton-title.ant-skeleton-input {
+  width: 280px !important;
+  height: 32px !important;
+  min-width: 280px;
+}
+
+.ui-skeleton-page-header .ant-skeleton-paragraph {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.ui-skeleton-pagination {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.ui-skeleton-pagination-btn.ant-skeleton-button {
+  width: 120px;
+  height: 32px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Skeleton Movie Detail Page
+   ───────────────────────────────────────────────────────────── */
+
+.ui-skeleton-detail-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #0a0e27;
+}
+
+.ui-skeleton-hero {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1a1f3a 0%, #0a0e27 100%);
+}
+
+.ui-skeleton-hero-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 110%;
+  background: linear-gradient(
+    90deg,
+    rgba(26, 31, 58, 0.8) 25%,
+    rgba(99, 102, 241, 0.1) 50%,
+    rgba(26, 31, 58, 0.8) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.ui-skeleton-hero-bottom {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 1400px;
+  padding: 0 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ui-skeleton-hero-title.ant-skeleton-input {
+  width: 320px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.ui-skeleton-hero-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ui-skeleton-detail-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+}
+
+@media (max-width: 991px) {
+  .ui-skeleton-detail-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ui-skeleton-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 88px;
+  height: fit-content;
+}
+
+.ui-skeleton-detail-poster {
+  width: 100%;
+  padding-top: 150%;
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    rgba(63, 63, 70, 0.5) 25%,
+    rgba(99, 102, 241, 0.12) 50%,
+    rgba(63, 63, 70, 0.5) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: 12px;
+}
+
+.ui-skeleton-detail-btn.ant-skeleton-button {
+  height: 40px;
+}
+
+.ui-skeleton-main {
+  min-height: 1200px;
+}
+
+.ui-skeleton-main .ant-skeleton-title {
+  height: 28px;
+}
+
+.ui-skeleton-details {
+  margin-top: 24px;
+}
+
+.ui-skeleton-cast {
+  margin-top: 32px;
+}
+
+.ui-skeleton-cast-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.ui-skeleton-gallery {
+  margin-top: 32px;
+}
+
+.ui-skeleton-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ui-skeleton-gallery-item {
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(63, 63, 70, 0.5) 25%,
+    rgba(99, 102, 241, 0.12) 50%,
+    rgba(63, 63, 70, 0.5) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.ui-skeleton-similar {
+  margin-top: 40px;
+}
+
+.ui-skeleton-similar-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.ui-skeleton-similar-row .ui-skeleton-card {
+  flex: 0 0 180px;
+  min-width: 180px;
+  min-height: 280px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Skeleton Filter Page
+   ───────────────────────────────────────────────────────────── */
+
+.ui-skeleton-filter-page {
+  width: 100%;
+  min-height: 1400px;
+}
+
+.ui-skeleton-filter-layout {
+  margin-top: 24px;
+}
+
+.ui-skeleton-filter-sidebar-col .ui-skeleton-sidebar-block {
+  position: sticky;
+  top: 88px;
+  padding: 20px;
+  background: rgba(24, 24, 27, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ui-skeleton-sidebar-block .ant-skeleton-title {
+  margin-top: 16px;
+}
+
+.ui-skeleton-sidebar-block .ant-skeleton-title:first-child {
+  margin-top: 0;
+}
+
+.ui-skeleton-filter-grid-only {
+  width: 100%;
+}
+
+.ui-skeleton-filter-grid-only .ui-skeleton-pagination {
+  margin-top: 24px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Skeleton Trending Slider
+   ───────────────────────────────────────────────────────────── */
+
+.ui-skeleton-trending {
+  width: 100%;
+  min-height: 480px;
+}
+
+.ui-skeleton-trending-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ui-skeleton-trending-title.ant-skeleton-input {
+  width: 200px;
+  height: 28px;
+}
+
+.ui-skeleton-trending-segmented.ant-skeleton-button {
+  width: 140px;
+  height: 32px;
+}
+
+.ui-skeleton-trending-slide {
+  position: relative;
+  width: 100%;
+  height: 510px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(26, 31, 58, 0.8);
+}
+
+.ui-skeleton-trending-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(26, 31, 58, 0.8) 25%,
+    rgba(99, 102, 241, 0.1) 50%,
+    rgba(26, 31, 58, 0.8) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.ui-skeleton-trending-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 32px 24px;
+  background: linear-gradient(to top, rgba(10, 14, 39, 0.95), transparent);
+}
+
+.ui-skeleton-trending-content .ant-skeleton-title {
+  height: 24px;
+}
+
+.ui-skeleton-trending-content .ant-skeleton-paragraph {
+  margin-top: 8px;
+}
