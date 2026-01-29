@@ -1,6 +1,7 @@
 import { Empty, Typography } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import { designTokens } from "../../theme";
+import { useTranslation } from "../../i18n/hooks";
 
 /**
  * UIEmpty - Beautiful empty state component
@@ -11,12 +12,14 @@ import { designTokens } from "../../theme";
  * @param {ReactNode} action - Action button/link
  */
 export function UIEmpty({
-  title = "No data",
+  title,
   description,
   icon,
   action,
   style,
 }) {
+  const { t } = useTranslation();
+  const displayTitle = title || t("common.noData");
   return (
     <div
       className="ui-fade-in"
@@ -54,7 +57,7 @@ export function UIEmpty({
           color: designTokens.colorText,
         }}
       >
-        {title}
+        {displayTitle}
       </Typography.Title>
       {description && (
         <Typography.Paragraph

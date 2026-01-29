@@ -2,6 +2,7 @@ import { Typography } from "antd";
 import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 import { UICard } from "./UICard";
 import { designTokens } from "../../theme";
+import { useTranslation } from "../../i18n/hooks";
 
 /**
  * UIStatCard - Statistics card with optional trend indicator
@@ -24,6 +25,7 @@ export function UIStatCard({
   variant = "default",
   style,
 }) {
+  const { t } = useTranslation();
   const isPositiveTrend = trend > 0;
   const isNegativeTrend = trend < 0;
 
@@ -108,7 +110,7 @@ export function UIStatCard({
                 type="secondary"
                 style={{ fontSize: designTokens.fontSizeXs }}
               >
-                vs last period
+                {t("common.vsLastPeriod")}
               </Typography.Text>
             </div>
           )}

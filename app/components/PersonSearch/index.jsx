@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { AutoComplete, Spin } from "antd";
 import { useSearchPersonQuery } from "../../store/api/tmdbApi";
+import { useTranslation } from "../../i18n/hooks";
 import "./personSearch.css";
 
 // Simple debounce hook
@@ -31,6 +32,7 @@ export function PersonSearch({ value = [], onChange, placeholder, multiple = fal
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPersons, setSelectedPersons] = useState([]);
   const debouncedQuery = useDebounce(searchQuery, 300);
+  const { t } = useTranslation();
 
   // Search for persons
   const { data, isLoading } = useSearchPersonQuery(
@@ -50,9 +52,9 @@ export function PersonSearch({ value = [], onChange, placeholder, multiple = fal
       // If value changes, we need to update selectedPersons
       // For simplicity, we'll only sync when value is cleared or when IDs don't match
       // The actual person data will be fetched when user searches
-      setSelectedPersons(value.map((id) => ({ id, name: `Person ${id}` })));
+      setSelectedPersons(value.map((id) => ({ id, name: `${t("common.unknown")} ${id}` })));
     }
-  }, [value]);
+  }, [value, t]);
 
   const handleSearch = (searchText) => {
     setSearchQuery(searchText);

@@ -1,44 +1,43 @@
 import {Button, Card, Col, Row, Space, Typography} from "antd";
 import {Link} from "react-router";
 import {ArrowRightOutlined} from "@ant-design/icons";
+import { useTranslation } from "../../i18n/hooks";
 
 export default function About() {
+    const { t } = useTranslation();
+    
     return (
         <Space direction="vertical" size={24} style={{ width: "100%" }}>
             <div style={{ paddingTop: 8 }}>
                 <Typography.Title level={2} style={{ marginBottom: 8 }}>
-                    About
+                    {t("about.title")}
                 </Typography.Title>
                 <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-                    This project is now wired with Ant Design (dark theme) and a shared header
-                    layout. Next we can start building your real screens and adaptive parts.
+                    {t("about.description")}
                 </Typography.Paragraph>
             </div>
 
             <Row gutter={[16, 16]}>
                 <Col xs={24} md={12}>
-                    <Card title="Routing architecture" bordered>
+                    <Card title={t("about.routingArchitecture")} bordered>
                         <Typography.Paragraph style={{ marginTop: 0 }}>
-                            You’re using React Router v7 route config in <code>app/routes.js</code>.
-                            We kept that structure and added <code>/about</code> and{" "}
-                            <code>/contact</code>.
+                            {t("about.routingDescription")}
                         </Typography.Paragraph>
                         <Link to="/about">
                             <Button type="primary" icon={<ArrowRightOutlined />}>
-                                Go to About
+                                {t("about.goToAbout")}
                             </Button>
                         </Link>
                     </Card>
                 </Col>
 
                 <Col xs={24} md={12}>
-                    <Card title="Contact page" bordered>
+                    <Card title={t("about.contactPage")} bordered>
                         <Typography.Paragraph style={{ marginTop: 0 }}>
-                            A simple responsive contact form using AntD <code>Form</code>,{" "}
-                            <code>Input</code>, and <code>Button</code>.
+                            {t("about.contactDescription")}
                         </Typography.Paragraph>
                         <Link to="/contact">
-                            <Button icon={<ArrowRightOutlined />}>Go to Contact</Button>
+                            <Button icon={<ArrowRightOutlined />}>{t("about.goToContact")}</Button>
                         </Link>
                     </Card>
                 </Col>

@@ -7,18 +7,19 @@ import { useLoginMutation } from "../../../features/auth/authApi";
 import { useAppDispatch } from "../../../store/hooks";
 import { setCredentials } from "../../../store/slices/authSlice";
 import { UICard, UIContainer, UIInput, UIDivider } from "../../../components/UIKit";
-import { useLocalizedPath } from "../../../i18n/hooks";
+import { useLocalizedPath, useTranslation } from "../../../i18n/hooks";
 import { designTokens } from "../../../theme";
-
-const schema = Yup.object({
-  email: Yup.string().email("Invalid email").required("Email is required"),
-  password: Yup.string().required("Password is required"),
-});
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { getLocalizedPath } = useLocalizedPath();
+  const { t } = useTranslation();
+  
+  const schema = Yup.object({
+    email: Yup.string().email(t("auth.validation.invalidEmail")).required(t("auth.validation.emailRequired")),
+    password: Yup.string().required(t("auth.validation.passwordRequired")),
+  });
   const [login, { isLoading }] = useLoginMutation();
   const [messageApi, contextHolder] = message.useMessage();
 
@@ -48,10 +49,10 @@ export default function LoginPage() {
           M
         </div>
         <Typography.Title level={2} style={{ margin: 0, marginBottom: 4 }}>
-          Welcome back
+          {t("auth.welcomeBack")}
         </Typography.Title>
         <Typography.Text type="secondary">
-          Sign in to continue to your account
+          {t("auth.signInToContinue")}
         </Typography.Text>
       </div>
 
@@ -63,10 +64,10 @@ export default function LoginPage() {
             try {
               const res = await login(values).unwrap();
               dispatch(setCredentials({ token: res.token, user: res.user }));
-              messageApi.success("Welcome back!");
+              messageApi.success(t("auth.welcomeBackExclamation"));
               navigate("/", { replace: true });
             } catch (err) {
-              const msg = err?.data?.message || "Login failed";
+              const msg = err?.data?.message || t("auth.loginFailed");
               messageApi.error(msg);
             }
           }}
@@ -84,7 +85,7 @@ export default function LoginPage() {
                       fontWeight: 500,
                     }}
                   >
-                    Email
+                    {t("auth.email")}
                   </Typography.Text>
                   <UIInput
                     name="email"
@@ -92,7 +93,7 @@ export default function LoginPage() {
                     onChange={handleChange}
                     onBlur={handleBlur}
                     prefix={<MailOutlined style={{ color: designTokens.colorTextTertiary }} />}
-                    placeholder="you@example.com"
+                    placeholder={t("auth.emailPlaceholder")}
                     status={touched.email && errors.email ? "error" : undefined}
                     autoComplete="email"
                   />
@@ -113,7 +114,7 @@ export default function LoginPage() {
                       fontWeight: 500,
                     }}
                   >
-                    Password
+                    {t("auth.password")}
                   </Typography.Text>
                   <UIInput.Password
                     name="password"
@@ -121,7 +122,7 @@ export default function LoginPage() {
                     onChange={handleChange}
                     onBlur={handleBlur}
                     prefix={<LockOutlined style={{ color: designTokens.colorTextTertiary }} />}
-                    placeholder="••••••••"
+                    placeholder={t("auth.passwordPlaceholder")}
                     status={touched.password && errors.password ? "error" : undefined}
                     autoComplete="current-password"
                   />
@@ -141,19 +142,19 @@ export default function LoginPage() {
                   size="large"
                   style={{ marginTop: designTokens.spacingSm, height: 48 }}
                 >
-                  Sign in
+                  {t("common.signIn")}
                 </Button>
 
                 <UIDivider>
                   <Typography.Text type="secondary" style={{ fontSize: designTokens.fontSizeXs }}>
-                    OR
+                    {t("common.or")}
                   </Typography.Text>
                 </UIDivider>
 
                 <Typography.Paragraph style={{ margin: 0, textAlign: "center" }}>
-                  Don&apos;t have an account?{" "}
+                  {t("auth.dontHaveAccount") + " "}
                   <Link to={getLocalizedPath("/signup")} style={{ fontWeight: 500 }}>
-                    Create one
+                    {t("auth.createOne")}
                   </Link>
                 </Typography.Paragraph>
               </div>

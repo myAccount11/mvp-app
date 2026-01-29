@@ -23,8 +23,10 @@ import {
   UIDivider,
 } from "../../components/UIKit";
 import { designTokens } from "../../theme";
+import { useTranslation } from "../../i18n/hooks";
 
 export default function ProfilePage() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector(selectCurrentUser);
@@ -40,7 +42,7 @@ export default function ProfilePage() {
       // ignore – server might reject if token already invalid
     }
     dispatch(logout());
-    messageApi.success("Logged out");
+    messageApi.success(t("profile.loggedOut"));
     navigate("/login", { replace: true });
   };
 
@@ -48,10 +50,10 @@ export default function ProfilePage() {
     try {
       await deleteAccountApi().unwrap();
       dispatch(logout());
-      messageApi.success("Your account has been deleted");
+      messageApi.success(t("profile.accountDeleted"));
       navigate("/login", { replace: true });
     } catch (err) {
-      const msg = err?.data?.message || "Failed to delete account";
+      const msg = err?.data?.message || t("profile.deleteAccountFailed");
       messageApi.error(msg);
     } finally {
       setDeleteModalOpen(false);
@@ -64,7 +66,7 @@ export default function ProfilePage() {
 
   const displayName = user?.first_name && user?.last_name
     ? `${user.first_name} ${user.last_name}`
-    : user?.name || user?.username || "User";
+    : user?.name || user?.username || t("profile.user");
 
   const initials = displayName
     .split(" ")
@@ -81,14 +83,14 @@ export default function ProfilePage() {
         title={
           <Space>
             <ExclamationCircleOutlined style={{ color: designTokens.colorError }} />
-            <span>Delete Account</span>
+            <span>{t("profile.deleteAccount")}</span>
           </Space>
         }
         open={deleteModalOpen}
         onOk={handleDeleteAccount}
         onCancel={() => setDeleteModalOpen(false)}
-        okText="Yes, Delete Account"
-        cancelText="Cancel"
+        okText={t("profile.deleteAccountConfirm")}
+        cancelText={t("common.cancel")}
         okType="danger"
         okButtonProps={{
           loading: isDeleting,
@@ -101,26 +103,26 @@ export default function ProfilePage() {
       >
         <div>
           <Typography.Paragraph>
-            Are you sure you want to delete your account? This action cannot be undone.
+            {t("profile.deleteAccountWarning")}
           </Typography.Paragraph>
           <Typography.Text type="danger" strong>
-            All your data will be permanently deleted, including:
+            {t("profile.deleteAccountDetails")}
           </Typography.Text>
           <ul style={{ marginTop: designTokens.spacingXs, marginBottom: 0 }}>
-            <li>Your profile information</li>
-            <li>All your tasks and activities</li>
-            <li>Your account settings</li>
+            <li>{t("profile.deleteAccountItem1")}</li>
+            <li>{t("profile.deleteAccountItem2")}</li>
+            <li>{t("profile.deleteAccountItem3")}</li>
           </ul>
         </div>
       </Modal>
 
       <UIPageHeader
-        title="Profile"
-        subtitle="Manage your account settings and preferences"
+        title={t("profile.profile")}
+        subtitle={t("profile.manageAccount")}
         extra={
           <Space>
-            <Button icon={<SettingOutlined />}>Settings</Button>
-            <Button icon={<EditOutlined />}>Edit Profile</Button>
+            <Button icon={<SettingOutlined />}>{t("profile.settings")}</Button>
+            <Button icon={<EditOutlined />}>{t("profile.editProfile")}</Button>
           </Space>
         }
       />
@@ -152,7 +154,7 @@ export default function ProfilePage() {
               </Typography.Title>
 
               <Typography.Text type="secondary" style={{ marginBottom: designTokens.spacingSm }}>
-                @{user?.username || "username"}
+                @{user?.username || t("profile.atUsername")}
               </Typography.Text>
 
               <UIBadge variant="success">
@@ -163,7 +165,7 @@ export default function ProfilePage() {
                   background: designTokens.colorSuccess,
                   marginRight: 4,
                 }} />
-                Active
+                {t("common.active")}
               </UIBadge>
 
               {user?.bio && (
@@ -185,7 +187,7 @@ export default function ProfilePage() {
         <Col xs={24} lg={16}>
           <UICard variant="elevated">
             <Typography.Title level={5} style={{ marginTop: 0, marginBottom: designTokens.spacingMd }}>
-              Account Information
+              {t("profile.accountInformation")}
             </Typography.Title>
 
             <Descriptions
@@ -202,7 +204,7 @@ export default function ProfilePage() {
                 label={
                   <Space>
                     <UserOutlined />
-                    <span>Full Name</span>
+                    <span>{t("profile.fullName")}</span>
                   </Space>
                 }
               >
@@ -213,32 +215,32 @@ export default function ProfilePage() {
                 label={
                   <Space>
                     <MailOutlined />
-                    <span>Email</span>
+                    <span>{t("profile.email")}</span>
                   </Space>
                 }
               >
-                {user?.email || "—"}
+                {user?.email || t("common.na")}
               </Descriptions.Item>
 
-              <Descriptions.Item label="Username">
-                @{user?.username || "—"}
+              <Descriptions.Item label={t("profile.username")}>
+                @{user?.username || t("common.na")}
               </Descriptions.Item>
 
-              <Descriptions.Item label="Gender">
+              <Descriptions.Item label={t("profile.gender")}>
                 {user?.gender
                   ? user.gender.charAt(0).toUpperCase() + user.gender.slice(1)
-                  : "—"}
+                  : t("common.na")}
               </Descriptions.Item>
 
               <Descriptions.Item
                 label={
                   <Space>
                     <CalendarOutlined />
-                    <span>Date of Birth</span>
+                    <span>{t("profile.dateOfBirth")}</span>
                   </Space>
                 }
               >
-                {user?.dob || "—"}
+                {user?.dob || t("common.na")}
               </Descriptions.Item>
             </Descriptions>
           </UICard>
@@ -258,13 +260,13 @@ export default function ProfilePage() {
                 color: designTokens.colorError,
               }}
             >
-              Danger Zone
+              {t("profile.dangerZone")}
             </Typography.Title>
 
             <Space direction="vertical" size="middle" style={{ width: "100%" }}>
               <div>
                 <Typography.Paragraph type="secondary" style={{ marginBottom: designTokens.spacingXs }}>
-                  Sign out of your account. You can sign back in anytime.
+                  {t("profile.signOutDescription")}
                 </Typography.Paragraph>
                 <Button
                   danger
@@ -272,7 +274,7 @@ export default function ProfilePage() {
                   loading={isLoggingOut}
                   onClick={handleLogout}
                 >
-                  Sign out
+                  {t("profile.signOut")}
                 </Button>
               </div>
 
@@ -280,7 +282,7 @@ export default function ProfilePage() {
 
               <div>
                 <Typography.Paragraph type="secondary" style={{ marginBottom: designTokens.spacingXs }}>
-                  Permanently delete your account and all associated data. This action cannot be undone.
+                  {t("profile.deleteAccountDescription")}
                 </Typography.Paragraph>
                 <Button
                   danger
@@ -292,7 +294,7 @@ export default function ProfilePage() {
                     borderColor: designTokens.colorError,
                   }}
                 >
-                  Delete Account
+                  {t("profile.deleteAccount")}
                 </Button>
               </div>
             </Space>

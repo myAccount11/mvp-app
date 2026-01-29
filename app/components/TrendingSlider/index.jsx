@@ -53,6 +53,8 @@ export function TrendingSlider() {
       </div>
 
       <Carousel
+          swipeToSlide
+          draggable
         autoplay
         autoplaySpeed={5000}
         dots
@@ -73,7 +75,7 @@ export function TrendingSlider() {
 
           return (
             <div key={item.id} className="trending-slider-slide">
-              <Link to={detailRoute} className="trending-slide-link">
+              <div className="trending-slide-link">
                 <div className="trending-slide-backdrop">
                   {backdropPath && (
                     <img
@@ -114,14 +116,14 @@ export function TrendingSlider() {
                           {item.overview}
                         </Text>
                       )}
-                      <div className="trending-slide-action">
+                      <Link to={detailRoute} className="trending-slide-action">
                         <PlayCircleOutlined />
                         <Text>{t("common.viewDetails")}</Text>
-                      </div>
+                      </Link>
                     </div>
                   </div>
                 </div>
-              </Link>
+              </div>
             </div>
           );
         })}

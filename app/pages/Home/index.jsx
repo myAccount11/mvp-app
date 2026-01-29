@@ -14,37 +14,38 @@ import {
 import { MovieCard } from "../../components/MovieCard";
 import { UIPageHeader, UILoading, UIEmpty } from "../../components/UIKit";
 import { designTokens } from "../../theme";
+import { useTranslation } from "../../i18n/hooks";
 
 const { Title } = Typography;
 
 // Map category to query hook and category label
-const getCategoryConfig = (type, category) => {
+const getCategoryConfig = (type, category, t) => {
   if (type === "movies") {
     switch (category) {
       case "popular":
         return {
           hook: useGetPopularMoviesQuery,
-          label: "Popular Movies",
+          label: t("media.popularMovies"),
         };
       case "now-playing":
         return {
           hook: useGetNowPlayingMoviesQuery,
-          label: "Now Playing Movies",
+          label: t("media.nowPlayingMovies"),
         };
       case "upcoming":
         return {
           hook: useGetUpcomingMoviesQuery,
-          label: "Upcoming Movies",
+          label: t("media.upcomingMovies"),
         };
       case "top-rated":
         return {
           hook: useGetTopRatedMoviesQuery,
-          label: "Top Rated Movies",
+          label: t("media.topRatedMovies"),
         };
       default:
         return {
           hook: useGetPopularMoviesQuery,
-          label: "Popular Movies",
+          label: t("media.popularMovies"),
         };
     }
   } else {
@@ -53,33 +54,34 @@ const getCategoryConfig = (type, category) => {
       case "popular":
         return {
           hook: useGetPopularTVQuery,
-          label: "Popular TV Series",
+          label: t("media.popularTV"),
         };
       case "airing-today":
         return {
           hook: useGetAiringTodayTVQuery,
-          label: "Airing Today",
+          label: t("media.airingToday"),
         };
       case "on-the-air":
         return {
           hook: useGetOnTheAirTVQuery,
-          label: "On The Air",
+          label: t("media.onTheAir"),
         };
       case "top-rated":
         return {
           hook: useGetTopRatedTVQuery,
-          label: "Top Rated TV Series",
+          label: t("media.topRatedTV"),
         };
       default:
         return {
           hook: useGetPopularTVQuery,
-          label: "Popular TV Series",
+          label: t("media.popularTV"),
         };
     }
   }
 };
 
 export default function Home() {
+  const { t } = useTranslation();
   const { type, category } = useMovieContext();
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -88,7 +90,7 @@ export default function Home() {
     setCurrentPage(1);
   }, [category, type]);
 
-  const { hook: useCategoryQuery, label } = getCategoryConfig(type, category);
+  const { hook: useCategoryQuery, label } = getCategoryConfig(type, category, t);
   const { data, isLoading, error, isFetching } = useCategoryQuery(currentPage);
 
   const handlePageChange = (page) => {
@@ -101,10 +103,10 @@ export default function Home() {
     return (
       <div className="ui-error-container">
         <Title level={4} type="danger">
-          Error loading {label.toLowerCase()}
+          {t("media.errorLoading", { label: label.toLowerCase() })}
         </Title>
         <Typography.Text type="secondary">
-          {error?.data?.message || "Something went wrong. Please try again later."}
+          {error?.data?.message || t("common.somethingWentWrong")}
         </Typography.Text>
       </div>
     );
@@ -118,15 +120,15 @@ export default function Home() {
     <div className="ui-page-width">
       <UIPageHeader
         title={label}
-        subtitle={`${totalResults.toLocaleString()} ${type === "movies" ? "movies" : "TV series"} available`}
+        subtitle={`${totalResults.toLocaleString()} ${type === "movies" ? t("media.moviesAvailable") : t("media.tvSeriesAvailable")}`}
         gradient
         className="ui-fade-in"
       />
 
       {isLoading || isFetching ? (
-        <UILoading tip="Loading movies..." />
+        <UILoading tip={type === "movies" ? t("media.loadingMovies") : t("media.loadingTV")} />
       ) : movies.length === 0 ? (
-        <UIEmpty description="No movies found" />
+        <UIEmpty description={type === "movies" ? t("media.noMoviesFound") : t("media.noTVFound")} />
       ) : (
         <>
           <Row gutter={[designTokens.spacingMd, designTokens.spacingMd]} className="ui-stagger">

@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { Row, Col, Typography, Rate, Tag, Space, Divider, Button, Avatar } from "antd";
+import { useTranslation } from "../../i18n/hooks";
 import { 
   CalendarOutlined, 
   ClockCircleOutlined, 
@@ -33,6 +34,7 @@ export default function TVDetail() {
   const hasScrapedRef = useRef(false);
   const [kinopoiskId, setKinopoiskId] = useState(null);
   const [showTrailer, setShowTrailer] = useState(false);
+  const { t } = useTranslation();
 
   const { data: tv, isLoading, error } = useGetTvDetailsQuery(tvId, {
     skip: !tvId || isNaN(tvId) || !id,
@@ -80,19 +82,19 @@ export default function TVDetail() {
   }, [tv, isLoading]);
 
   if (isLoading) {
-    return <UILoading tip="Loading TV series details..." />;
+    return <UILoading tip={t("media.loadingTVDetails")} />;
   }
 
   if (error || !tv) {
     return (
       <div className="ui-error-container">
-        <UIEmpty description="TV series not found" />
+        <UIEmpty description={t("media.tvNotFound")} />
       </div>
     );
   }
 
   // Extract data
-  const title = tv.name || "Unknown";
+  const title = tv.name || t("common.unknown");
   const overview = tv.overview || "";
   const firstAirDate = tv.first_air_date || "";
   const lastAirDate = tv.last_air_date || "";
@@ -100,7 +102,7 @@ export default function TVDetail() {
   const endYear = lastAirDate ? new Date(lastAirDate).getFullYear() : null;
   const runtime = tv.episode_run_time?.[0] || tv.runtime || 0;
   const rating = tv.vote_average ? (tv.vote_average / 10) * 5 : 0;
-  const ratingValue = tv.vote_average?.toFixed(1) || "N/A";
+  const ratingValue = tv.vote_average?.toFixed(1) || t("common.na");
   const genres = tv.genres || [];
   const tagline = tv.tagline || "";
   const numberOfSeasons = tv.number_of_seasons || 0;
@@ -180,13 +182,13 @@ export default function TVDetail() {
           </div>
           <div className="tv-detail-hero-actions">
             <Button className="tv-detail-hero-btn" icon={<StarOutlined />}>
-              IMDB ID
+              {t("detail.imdbId")}
             </Button>
             <Button className="tv-detail-hero-btn" icon={<PlayCircleOutlined />}>
-              Watch Trailer
+              {t("detail.watchTrailer")}
             </Button>
             <Button className="tv-detail-hero-btn" icon={<HeartOutlined />}>
-              Sub/Favorites
+              {t("detail.subFavorites")}
             </Button>
           </div>
         </div>
@@ -198,7 +200,7 @@ export default function TVDetail() {
           <div className="tv-detail-trailer-content" onClick={(e) => e.stopPropagation()}>
             <YouTubePlayer videoId={mainVideo.key} />
             <button className="tv-detail-close-btn" onClick={() => setShowTrailer(false)}>
-              ×
+              {t("common.close")}
             </button>
           </div>
         </div>
@@ -215,7 +217,7 @@ export default function TVDetail() {
                 <img src={posterPath} alt={title} className="tv-detail-poster" />
               ) : (
                 <div className="tv-detail-poster-placeholder">
-                  <Text>No Poster</Text>
+                  <Text>{t("detail.noPoster")}</Text>
                 </div>
               )}
             </div>
@@ -230,7 +232,7 @@ export default function TVDetail() {
                 onClick={() => setShowTrailer(true)}
                 className="tv-detail-action-btn"
               >
-                Watch Trailer
+                {t("detail.watchTrailer")}
               </Button>
               <Button 
                 block 
@@ -238,7 +240,7 @@ export default function TVDetail() {
                 icon={<PlusOutlined />}
                 className="tv-detail-action-btn"
               >
-                Add To rent
+                {t("detail.addToRent")}
               </Button>
               <Button 
                 block 
@@ -246,7 +248,7 @@ export default function TVDetail() {
                 icon={<SoundOutlined />}
                 className="tv-detail-action-btn"
               >
-                Soundtrack
+                {t("detail.soundtrack")}
               </Button>
             </div>
           </div>
@@ -257,7 +259,7 @@ export default function TVDetail() {
             <div className="tv-detail-header">
               <div className="tv-detail-title-row">
                 <h2 className="tv-detail-main-title">{title}</h2>
-                <Tag className="tv-detail-badge">TV SERIES</Tag>
+                <Tag className="tv-detail-badge">{t("media.tvSeries").toUpperCase()}</Tag>
               </div>
               {tagline && <p className="tv-detail-subtitle">{tagline}</p>}
             </div>
@@ -269,58 +271,58 @@ export default function TVDetail() {
                 <span className="tv-detail-rating-value">{ratingValue}</span>
                 <span className="tv-detail-rating-max">/10</span>
                 <Rate disabled allowHalf value={rating} className="tv-detail-stars" />
-                <span className="tv-detail-imdb-badge">IMDB</span>
+                <span className="tv-detail-imdb-badge">{t("detail.imdb")}</span>
               </div>
               <div className="tv-detail-meta-info">
-                {runtime > 0 && <span>{runtime} min/ep</span>}
-                {numberOfSeasons > 0 && <span>{numberOfSeasons} {numberOfSeasons === 1 ? "Season" : "Seasons"}</span>}
+                {runtime > 0 && <span>{runtime} {t("detail.runtimeEpisodeShort")}</span>}
+                {numberOfSeasons > 0 && <span>{numberOfSeasons} {numberOfSeasons === 1 ? t("detail.season") : t("detail.seasons")}</span>}
                 {genres.slice(0, 3).map((genre, idx) => (
                   <span key={genre.id}>
                     {idx > 0 && " · "}
                     {genre.name}
                   </span>
                 ))}
-                <Tag className="tv-detail-od-caps">OD-CAPS</Tag>
+                <Tag className="tv-detail-od-caps">{t("detail.odCaps")}</Tag>
               </div>
             </div>
 
             {/* Details Section */}
             <div className="tv-detail-details">
-              <Title level={4}>Details</Title>
+              <Title level={4}>{t("detail.details")}</Title>
               <div className="tv-detail-details-grid">
                 {creators.length > 0 && (
                   <div className="tv-detail-detail-item">
-                    <Text strong>Creator:</Text>
+                    <Text strong>{t("detail.creator")}:</Text>
                     <Text>{creators.map(c => c.name).join(", ")}</Text>
                   </div>
                 )}
                 {writer && (
                   <div className="tv-detail-detail-item">
-                    <Text strong>Writer:</Text>
+                    <Text strong>{t("detail.writer")}:</Text>
                     <Text>{writer.name}</Text>
                   </div>
                 )}
                 {productionCompanies.length > 0 && (
                   <div className="tv-detail-detail-item">
-                    <Text strong>Companies:</Text>
+                    <Text strong>{t("detail.companies")}:</Text>
                     <Text>{productionCompanies.map(c => c.name).join(", ")}</Text>
                   </div>
                 )}
                 {firstAirDate && (
                   <div className="tv-detail-detail-item">
-                    <Text strong>First Air Date:</Text>
+                    <Text strong>{t("detail.firstAirDate")}:</Text>
                     <Text>{new Date(firstAirDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</Text>
                   </div>
                 )}
                 {status && (
                   <div className="tv-detail-detail-item">
-                    <Text strong>Status:</Text>
+                    <Text strong>{t("detail.status")}:</Text>
                     <Text>{status}</Text>
                   </div>
                 )}
                 {tv.original_language && (
                   <div className="tv-detail-detail-item">
-                    <Text strong>Language:</Text>
+                    <Text strong>{t("detail.language")}:</Text>
                     <Text>{tv.original_language.toUpperCase()}</Text>
                   </div>
                 )}
@@ -330,7 +332,7 @@ export default function TVDetail() {
             {/* Cast Section */}
             {topCast.length > 0 && (
               <div className="tv-detail-cast-section">
-                <Title level={4}>Cast</Title>
+                <Title level={4}>{t("detail.cast")}</Title>
                 <div className="tv-detail-cast-grid">
                   {topCast.map((actor) => {
                     const profilePath = actor.profile_path
@@ -357,7 +359,7 @@ export default function TVDetail() {
             {/* Gallery Section */}
             {galleryImages.length > 0 && (
               <div className="tv-detail-gallery-section">
-                <Title level={4}>Gallery</Title>
+                <Title level={4}>{t("detail.gallery")}</Title>
                 <div className="tv-detail-gallery-grid">
                   {galleryImages.map((image, idx) => (
                     <div key={idx} className="tv-detail-gallery-item">
@@ -380,13 +382,13 @@ export default function TVDetail() {
               icon={<SoundOutlined />}
               className="tv-detail-soundtrack-btn"
             >
-              Soundtrack
+              {t("detail.soundtrack")}
             </Button>
 
             {/* Storyline Section */}
             {overview && (
               <div className="tv-detail-storyline">
-                <Title level={4}>Storyline</Title>
+                <Title level={4}>{t("detail.storyline")}</Title>
                 <Paragraph className="tv-detail-storyline-text">
                   {overview}
                 </Paragraph>
@@ -402,7 +404,7 @@ export default function TVDetail() {
         <div className="tv-detail-similar-section">
           <div className="tv-detail-similar-header">
             <Title level={3} className="tv-detail-similar-title">
-              <PlayCircleOutlined /> Similar TV Shows
+              <PlayCircleOutlined /> {t("media.similarTVShows")}
             </Title>
             <Link to="/tv/popular" className="tv-detail-similar-link">
               Item for Species <RightOutlined />
@@ -416,7 +418,7 @@ export default function TVDetail() {
               const similarYear = similarShow.first_air_date
                 ? new Date(similarShow.first_air_date).getFullYear()
                 : null;
-              const similarRating = similarShow.vote_average?.toFixed(1) || "N/A";
+              const similarRating = similarShow.vote_average?.toFixed(1) || t("common.na");
 
               return (
                 <Link
@@ -432,7 +434,7 @@ export default function TVDetail() {
                     />
                   ) : (
                     <div className="tv-detail-similar-poster-placeholder">
-                      No Image
+                      {t("media.noImage")}
                     </div>
                   )}
                   <div className="tv-detail-similar-info">
@@ -441,11 +443,11 @@ export default function TVDetail() {
                     </h4>
                     <div className="tv-detail-similar-meta">
                       <span className="tv-detail-similar-year">
-                        {similarYear || "N/A"}
+                        {similarYear || t("common.na")}
                       </span>
                       <div className="tv-detail-similar-rating">
                         <StarOutlined />
-                        <span>IMDB {similarRating}</span>
+                        <span>{t("detail.imdb")} {similarRating}</span>
                       </div>
                     </div>
                   </div>

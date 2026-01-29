@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { Input, AutoComplete, Typography, Empty, Spin } from "antd";
-import { CalendarOutlined, StarOutlined, PlayCircleOutlined } from "@ant-design/icons";
+import { CalendarOutlined, SearchOutlined, PlayCircleOutlined, StarFilled } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useSearchMultiQuery } from "../../store/api/tmdbApi";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
-import { useLocale } from "../../i18n/hooks";
+import { useTranslation } from "../../i18n/hooks";
 import "./searchInput.css";
 
 const { Text } = Typography;
@@ -20,7 +20,7 @@ export function SearchInput() {
   const searchInputRef = useRef(null);
   const wrapperRef = useRef(null);
 
-  const locale = useLocale();
+  const { t, locale } = useTranslation();
   const { data, isLoading, isFetching } = useSearchMultiQuery(
     { query: debouncedQuery.trim(), page: 1 },
     { 
@@ -105,11 +105,12 @@ export function SearchInput() {
   // Build options array for AutoComplete
   const options = filteredResults.map((item) => {
     const isMovie = item.media_type === "movie";
-    const title = item.title || item.name || "Unknown";
+    const title = item.title || item.name || t("common.unknown");
     const releaseDate = item.release_date || item.first_air_date || "";
     const year = releaseDate ? new Date(releaseDate).getFullYear() : null;
     const posterPath = item.poster_path || item.profile_path;
     const posterUrl = posterPath ? getTmdbImageUrl(posterPath, "w185") : null;
+    const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
 
     return {
       value: `${isMovie ? "movie" : "tv"}-${item.id}`,
@@ -136,15 +137,23 @@ export function SearchInput() {
                   {title}
                 </div>
                 <span className="search-result-type-badge">
-                  {isMovie ? "Movie" : "TV"}
+                  {isMovie ? t("media.movie") : t("media.tv")}
                 </span>
               </div>
-              {year && (
-                <div className="search-result-meta">
-                  <CalendarOutlined />
-                  <Text type="secondary">{year}</Text>
-                </div>
-              )}
+              <div className="search-result-meta-row">
+                {year && (
+                  <div className="search-result-meta">
+                    <CalendarOutlined />
+                    <Text type="secondary">{year}</Text>
+                  </div>
+                )}
+                {rating && (
+                  <div className="search-result-rating">
+                    <StarFilled />
+                    <Text>{rating}</Text>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -177,11 +186,11 @@ export function SearchInput() {
             isLoading || isFetching ? (
               <div className="search-loading">
                 <Spin size="small" />
-                <Text type="secondary">Searching...</Text>
+                <Text type="secondary">{t("common.searching")}</Text>
               </div>
             ) : (
               <Empty
-                description={<Text type="secondary">No results found</Text>}
+                description={<Text type="secondary">{t("common.noResults")}</Text>}
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 className="search-empty"
               />
@@ -192,8 +201,8 @@ export function SearchInput() {
       >
         <Input
           ref={searchInputRef}
-          placeholder="Search..."
-          prefix={<StarOutlined />}
+          placeholder={t("common.searchPlaceholder")}
+          prefix={<SearchOutlined />}
           className="header-search-input"
           size="large"
           allowClear

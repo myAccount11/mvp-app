@@ -1,6 +1,7 @@
 import { useParams, Link, useLocation } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { Row, Col, Typography, Rate, Tag, Space, Divider, Button, Avatar } from "antd";
+import { useTranslation } from "../../i18n/hooks";
 import {
   CalendarOutlined,
   ClockCircleOutlined,
@@ -42,6 +43,8 @@ export default function MovieDetail() {
   const [showGallery, setShowGallery] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [scrollY, setScrollY] = useState(0);
+
+  const { t } = useTranslation();
 
   // Detect if we're on a TV or Movie page
   const isTV = location.pathname.includes('/tv/');
@@ -157,19 +160,19 @@ export default function MovieDetail() {
   }, []);
 
   if (isLoading) {
-    return <UILoading tip={`Loading ${isTV ? 'TV series' : 'movie'} details...`} />;
+    return <UILoading tip={isTV ? t("media.loadingTVDetails") : t("media.loadingMovieDetails")} />;
   }
 
   if (error || !data) {
     return (
       <div className="ui-error-container">
-        <UIEmpty description={`${isTV ? 'TV series' : 'Movie'} not found`} />
+        <UIEmpty description={isTV ? t("media.tvNotFound") : t("media.movieNotFound")} />
       </div>
     );
   }
 
   // Extract data (works for both movie and TV)
-  const title = data.title || data.name || "Unknown";
+  const title = data.title || data.name || t("common.unknown");
   const overview = data.overview || "";
 
   // Date handling
@@ -183,7 +186,7 @@ export default function MovieDetail() {
 
   // Rating
   const rating = data.vote_average ? (data.vote_average / 10) * 5 : 0;
-  const ratingValue = data.vote_average?.toFixed(1) || "N/A";
+  const ratingValue = data.vote_average?.toFixed(1) || t("common.na");
 
   // Common fields
   const genres = data.genres || [];
@@ -287,13 +290,13 @@ export default function MovieDetail() {
           </div>
           <div className="movie-detail-hero-actions">
             <Button className="movie-detail-hero-btn" icon={<StarOutlined />}>
-              IMDB ID
+              {t("detail.imdbId")}
             </Button>
             <Button onClick={() => setShowTrailer(!showTrailer)} className="movie-detail-hero-btn" icon={<PlayCircleOutlined />}>
-              Watch Trailer
+              {t("detail.watchTrailer")}
             </Button>
             <Button className="movie-detail-hero-btn" icon={<HeartOutlined />}>
-              Sub/Favorites
+              {t("detail.subFavorites")}
             </Button>
           </div>
         </div>
@@ -305,7 +308,7 @@ export default function MovieDetail() {
           <div className="movie-detail-trailer-content" onClick={(e) => e.stopPropagation()}>
             <YouTubePlayer videoId={mainVideo.key} />
             <button className="movie-detail-close-btn" onClick={() => setShowTrailer(false)}>
-              ×
+              {t("common.close")}
             </button>
           </div>
         </div>
@@ -368,7 +371,7 @@ export default function MovieDetail() {
                 <img src={posterPath} alt={title} className="movie-detail-poster" />
               ) : (
                 <div className="movie-detail-poster-placeholder">
-                  <Text>No Poster</Text>
+                  <Text>{t("detail.noPoster")}</Text>
                 </div>
               )}
             </div>
@@ -383,7 +386,7 @@ export default function MovieDetail() {
                 onClick={() => setShowTrailer(true)}
                 className="movie-detail-action-btn"
               >
-                Watch Trailer
+                {t("detail.watchTrailer")}
               </Button>
               <Button
                 block
@@ -391,7 +394,7 @@ export default function MovieDetail() {
                 icon={<PlusOutlined />}
                 className="movie-detail-action-btn"
               >
-                Add To rent
+                {t("detail.addToRent")}
               </Button>
               <Button
                 block
@@ -399,7 +402,7 @@ export default function MovieDetail() {
                 icon={<SoundOutlined />}
                 className="movie-detail-action-btn"
               >
-                Soundtrack
+                {t("detail.soundtrack")}
               </Button>
             </div>
           </div>
@@ -410,7 +413,7 @@ export default function MovieDetail() {
             <div className="movie-detail-header">
               <div className="movie-detail-title-row">
                 <h2 className="movie-detail-main-title">{title}</h2>
-                <Tag className="movie-detail-badge">{isTV ? 'TV SERIES' : 'CINEMA'}</Tag>
+                <Tag className="movie-detail-badge">{isTV ? t("media.tvSeries").toUpperCase() : t("media.cinema")}</Tag>
               </div>
               {tagline && <p className="movie-detail-subtitle">{tagline}</p>}
             </div>
@@ -422,70 +425,70 @@ export default function MovieDetail() {
                 <span className="movie-detail-rating-value">{ratingValue}</span>
                 <span className="movie-detail-rating-max">/10</span>
                 <Rate disabled allowHalf value={rating} className="movie-detail-stars" />
-                <span className="movie-detail-imdb-badge">IMDB</span>
+                <span className="movie-detail-imdb-badge">{t("detail.imdb")}</span>
               </div>
               <div className="movie-detail-meta-info">
-                {runtime > 0 && <span>{runtime} {isTV ? 'min/ep' : 'min'}</span>}
-                {isTV && numberOfSeasons > 0 && <span>{numberOfSeasons} {numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>}
+                {runtime > 0 && <span>{runtime} {isTV ? t("detail.runtimeEpisodeShort") : t("detail.runtimeMinutesShort")}</span>}
+                {isTV && numberOfSeasons > 0 && <span>{numberOfSeasons} {numberOfSeasons === 1 ? t("detail.season") : t("detail.seasons")}</span>}
                 {genres.slice(0, 3).map((genre, idx) => (
                   <span key={genre.id}>
                     {idx > 0 && " · "}
                     {genre.name}
                   </span>
                 ))}
-                <Tag className="movie-detail-od-caps">OD-CAPS</Tag>
+                <Tag className="movie-detail-od-caps">{t("detail.odCaps")}</Tag>
               </div>
             </div>
 
             {/* Details Section */}
             <div className="movie-detail-details">
-              <Title level={4}>Details</Title>
+              <Title level={4}>{t("detail.details")}</Title>
               <div className="movie-detail-details-grid">
                 {!isTV && director && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Director:</Text>
+                    <Text strong>{t("detail.director")}:</Text>
                     <Text>{director.name}</Text>
                   </div>
                 )}
                 {isTV && creators.length > 0 && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Creator:</Text>
+                    <Text strong>{t("detail.creator")}:</Text>
                     <Text>{creators.map(c => c.name).join(", ")}</Text>
                   </div>
                 )}
                 {writer && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Writer:</Text>
+                    <Text strong>{t("detail.writer")}:</Text>
                     <Text>{writer.name}</Text>
                   </div>
                 )}
                 {productionCompanies.length > 0 && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Companies:</Text>
+                    <Text strong>{t("detail.companies")}:</Text>
                     <Text>{productionCompanies.map(c => c.name).join(", ")}</Text>
                   </div>
                 )}
                 {releaseDate && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>{isTV ? 'First Air Date:' : 'Release Date:'}</Text>
+                    <Text strong>{isTV ? t("detail.firstAirDate") + ":" : t("detail.releaseDate") + ":"}</Text>
                     <Text>{new Date(releaseDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</Text>
                   </div>
                 )}
                 {!isTV && revenue > 0 && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Box Office:</Text>
+                    <Text strong>{t("detail.boxOffice")}:</Text>
                     <Text>${revenue.toLocaleString()} USD</Text>
                   </div>
                 )}
                 {isTV && status && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>Status:</Text>
+                    <Text strong>{t("detail.status")}:</Text>
                     <Text>{status}</Text>
                   </div>
                 )}
                 {data.original_language && (
                   <div className="movie-detail-detail-item">
-                    <Text strong>{isTV ? 'Language:' : 'TrafilmNet:'}</Text>
+                    <Text strong>{isTV ? t("detail.language") + ":" : t("detail.trafilmNet") + ":"}</Text>
                     <Text>{data.original_language.toUpperCase()}</Text>
                   </div>
                 )}
@@ -495,7 +498,7 @@ export default function MovieDetail() {
             {/* Storyline Section */}
             {overview && (
                 <div className="movie-detail-storyline">
-                  <Title level={4}>Storyline</Title>
+                  <Title level={4}>{t("detail.storyline")}</Title>
                   <Paragraph className="movie-detail-storyline-text">
                     {overview}
                   </Paragraph>
@@ -518,7 +521,7 @@ export default function MovieDetail() {
 
             {/* Cast Section */}
             <div className="movie-detail-cast-section movie-detail-page-animate-section movie-detail-page-animate-delay-1">
-              <Title level={4}>Cast</Title>
+              <Title level={4}>{t("detail.cast")}</Title>
               <div className="movie-detail-cast-grid">
                 {topCast.map((actor) => {
                   const profilePath = actor.profile_path
@@ -544,7 +547,7 @@ export default function MovieDetail() {
             {/* Gallery Section */}
             {galleryImages.length > 0 && (
               <div className="movie-detail-gallery-section movie-detail-page-animate-section movie-detail-page-animate-delay-2">
-                <Title level={4}>Gallery</Title>
+                <Title level={4}>{t("detail.gallery")}</Title>
                 <div className="movie-detail-gallery-grid">
                   {galleryImages.map((image, idx) => (
                     <div
@@ -565,7 +568,7 @@ export default function MovieDetail() {
                       onClick={() => openGallery(4)}
                     >
                       <PlusOutlined />
-                      <span>{allGalleryImages.length - 4} more</span>
+                      <span>{allGalleryImages.length - 4} {t("common.more")}</span>
                     </div>
                   )}
                 </div>
@@ -580,7 +583,7 @@ export default function MovieDetail() {
         <div className="movie-detail-similar-section movie-detail-page-animate-section movie-detail-page-animate-delay-3">
           <div className="movie-detail-similar-header">
             <Title level={3} className="movie-detail-similar-title">
-              <PlayCircleOutlined /> {isTV ? 'Similar TV Shows' : 'Similar Movies'}
+              <PlayCircleOutlined /> {isTV ? t("media.similarTVShows") : t("media.similarMovies")}
             </Title>
           </div>
           <div className="movie-detail-similar-grid">
@@ -591,7 +594,7 @@ export default function MovieDetail() {
               const similarYear = (isTV ? similarItem.first_air_date : similarItem.release_date)
                 ? new Date(isTV ? similarItem.first_air_date : similarItem.release_date).getFullYear()
                 : null;
-              const similarRating = similarItem.vote_average?.toFixed(1) || "N/A";
+              const similarRating = similarItem.vote_average?.toFixed(1) || t("common.na");
               const similarTitle = similarItem.title || similarItem.name;
 
               return (
@@ -608,7 +611,7 @@ export default function MovieDetail() {
                     />
                   ) : (
                     <div className="movie-detail-similar-poster-placeholder">
-                      No Image
+                      {t("media.noImage")}
                     </div>
                   )}
                   <div className="movie-detail-similar-info">
@@ -617,11 +620,11 @@ export default function MovieDetail() {
                     </h4>
                     <div className="movie-detail-similar-meta">
                       <span className="movie-detail-similar-year">
-                        {similarYear || "N/A"}
+                        {similarYear || t("common.na")}
                       </span>
                       <div className="movie-detail-similar-rating">
                         <StarOutlined />
-                        <span>IMDB {similarRating}</span>
+                        <span>{t("detail.imdb")} {similarRating}</span>
                       </div>
                     </div>
                   </div>

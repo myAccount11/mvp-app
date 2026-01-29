@@ -147,10 +147,10 @@ export function AppHeader() {
           className="header-logo-link"
         >
           <div className="header-logo-icon">
-            M
+            {t("brand.logoLetter")}
           </div>
           <span className="header-logo-text header-desktop-only">
-            MovieDB
+            {t("brand.name")}
           </span>
         </Link>
 
@@ -239,10 +239,10 @@ export function AppHeader() {
           <div className="mobile-drawer-header">
             <div className="mobile-drawer-logo">
               <div className="header-logo-icon">
-                M
+                {t("brand.logoLetter")}
               </div>
               <span className="header-logo-text">
-                MovieDB
+                {t("brand.name")}
               </span>
             </div>
           </div>

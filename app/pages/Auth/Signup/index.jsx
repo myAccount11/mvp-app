@@ -7,30 +7,8 @@ import { useRegisterMutation } from "../../../features/auth/authApi";
 import { useAppDispatch } from "../../../store/hooks";
 import { setCredentials } from "../../../store/slices/authSlice";
 import { UICard, UIContainer, UIInput, UIDivider } from "../../../components/UIKit";
-import { useLocalizedPath } from "../../../i18n/hooks";
+import { useLocalizedPath, useTranslation } from "../../../i18n/hooks";
 import { designTokens } from "../../../theme";
-
-const schema = Yup.object({
-  username: Yup.string()
-    .matches(/^[a-zA-Z0-9_-]+$/, "Only letters, numbers, _ and -")
-    .required("Username is required"),
-  email: Yup.string().email("Invalid email").required("Email is required"),
-  firstName: Yup.string().required("First name is required"),
-  lastName: Yup.string().required("Last name is required"),
-  dob: Yup.mixed().required("Date of birth is required"),
-  gender: Yup.string().oneOf(["male", "female", "other"]).required("Gender is required"),
-  bio: Yup.string().nullable(),
-  password: Yup.string().min(8, "Min 8 characters").required("Password is required"),
-  passwordRepeat: Yup.string()
-    .oneOf([Yup.ref("password")], "Passwords must match")
-    .required("Please repeat password"),
-});
-
-const genderOptions = [
-  { value: "male", label: "Male" },
-  { value: "female", label: "Female" },
-  { value: "other", label: "Other" },
-];
 
 const FormField = ({ label, error, touched, children }) => (
   <div>
@@ -57,8 +35,37 @@ export default function SignupPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { getLocalizedPath } = useLocalizedPath();
+  const { t } = useTranslation();
   const [register, { isLoading }] = useRegisterMutation();
   const [messageApi, contextHolder] = message.useMessage();
+
+  const schema = Yup.object({
+    username: Yup.string()
+      .matches(/^[a-zA-Z0-9_-]+$/, t("auth.validation.usernameFormat"))
+      .required(t("auth.validation.usernameRequired")),
+    email: Yup.string()
+      .email(t("auth.validation.invalidEmail"))
+      .required(t("auth.validation.emailRequired")),
+    firstName: Yup.string().required(t("auth.validation.firstNameRequired")),
+    lastName: Yup.string().required(t("auth.validation.lastNameRequired")),
+    dob: Yup.mixed().required(t("auth.validation.dateOfBirthRequired")),
+    gender: Yup.string()
+      .oneOf(["male", "female", "other"])
+      .required(t("auth.validation.genderRequired")),
+    bio: Yup.string().nullable(),
+    password: Yup.string()
+      .min(8, t("auth.validation.passwordMin"))
+      .required(t("auth.validation.passwordRequired")),
+    passwordRepeat: Yup.string()
+      .oneOf([Yup.ref("password")], t("auth.validation.passwordsMustMatch"))
+      .required(t("auth.validation.repeatPasswordRequired")),
+  });
+
+  const genderOptions = [
+    { value: "male", label: t("auth.genderMale") },
+    { value: "female", label: t("auth.genderFemale") },
+    { value: "other", label: t("auth.genderOther") },
+  ];
 
   return (
     <UIContainer size="md" centered style={{ paddingTop: designTokens.spacingXl, paddingBottom: designTokens.spacingXl }}>
@@ -86,10 +93,10 @@ export default function SignupPage() {
           M
         </div>
         <Typography.Title level={2} style={{ margin: 0, marginBottom: 4 }}>
-          Create your account
+          {t("auth.createYourAccount")}
         </Typography.Title>
         <Typography.Text type="secondary">
-          Join us and start your journey
+          {t("auth.joinUs")}
         </Typography.Text>
       </div>
 
@@ -124,12 +131,12 @@ export default function SignupPage() {
 
               const res = await register(payload).unwrap();
               dispatch(setCredentials({ token: res.token, user: res.user }));
-              messageApi.success("Account created!");
+              messageApi.success(t("auth.accountCreated"));
               navigate("/", { replace: true });
             } catch (err) {
               const msg =
                 err?.data?.message ||
-                (typeof err?.data === "string" ? err.data : "Signup failed");
+                (typeof err?.data === "string" ? err.data : t("auth.signupFailed"));
               messageApi.error(msg);
             }
           }}
@@ -139,14 +146,14 @@ export default function SignupPage() {
               <Row gutter={[designTokens.spacingMd, designTokens.spacingMd]}>
                 {/* Username */}
                 <Col xs={24} md={12}>
-                  <FormField label="Username" error={errors.username} touched={touched.username}>
+                  <FormField label={t("auth.username")} error={errors.username} touched={touched.username}>
                     <UIInput
                       name="username"
                       value={values.username}
                       onChange={handleChange}
                       onBlur={handleBlur}
                       prefix={<UserOutlined style={{ color: designTokens.colorTextTertiary }} />}
-                      placeholder="username"
+                      placeholder={t("auth.usernamePlaceholder")}
                       status={touched.username && errors.username ? "error" : undefined}
                       autoComplete="username"
                     />
@@ -155,14 +162,14 @@ export default function SignupPage() {
 
                 {/* Email */}
                 <Col xs={24} md={12}>
-                  <FormField label="Email" error={errors.email} touched={touched.email}>
+                  <FormField label={t("auth.email")} error={errors.email} touched={touched.email}>
                     <UIInput
                       name="email"
                       value={values.email}
                       onChange={handleChange}
                       onBlur={handleBlur}
                       prefix={<MailOutlined style={{ color: designTokens.colorTextTertiary }} />}
-                      placeholder="you@example.com"
+                      placeholder={t("auth.emailPlaceholder")}
                       status={touched.email && errors.email ? "error" : undefined}
                       autoComplete="email"
                     />
@@ -171,13 +178,13 @@ export default function SignupPage() {
 
                 {/* First name */}
                 <Col xs={24} md={12}>
-                  <FormField label="First name" error={errors.firstName} touched={touched.firstName}>
+                  <FormField label={t("auth.firstName")} error={errors.firstName} touched={touched.firstName}>
                     <UIInput
                       name="firstName"
                       value={values.firstName}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      placeholder="John"
+                      placeholder={t("auth.firstNamePlaceholder")}
                       status={touched.firstName && errors.firstName ? "error" : undefined}
                       autoComplete="given-name"
                     />
@@ -186,13 +193,13 @@ export default function SignupPage() {
 
                 {/* Last name */}
                 <Col xs={24} md={12}>
-                  <FormField label="Last name" error={errors.lastName} touched={touched.lastName}>
+                  <FormField label={t("auth.lastName")} error={errors.lastName} touched={touched.lastName}>
                     <UIInput
                       name="lastName"
                       value={values.lastName}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      placeholder="Doe"
+                      placeholder={t("auth.lastNamePlaceholder")}
                       status={touched.lastName && errors.lastName ? "error" : undefined}
                       autoComplete="family-name"
                     />
@@ -201,28 +208,28 @@ export default function SignupPage() {
 
                 {/* Date of birth */}
                 <Col xs={24} md={12}>
-                  <FormField label="Date of birth" error={errors.dob} touched={touched.dob}>
+                  <FormField label={t("auth.dateOfBirth")} error={errors.dob} touched={touched.dob}>
                     <DatePicker
                       size="large"
                       style={{ width: "100%" }}
                       value={values.dob}
                       onChange={(val) => setFieldValue("dob", val)}
                       status={touched.dob && errors.dob ? "error" : undefined}
-                      placeholder="Select date"
+                      placeholder={t("auth.selectDate")}
                     />
                   </FormField>
                 </Col>
 
                 {/* Gender */}
                 <Col xs={24} md={12}>
-                  <FormField label="Gender" error={errors.gender} touched={touched.gender}>
+                  <FormField label={t("auth.gender")} error={errors.gender} touched={touched.gender}>
                     <Select
                       size="large"
                       style={{ width: "100%" }}
                       value={values.gender}
                       onChange={(val) => setFieldValue("gender", val)}
                       options={genderOptions}
-                      placeholder="Select gender"
+                      placeholder={t("auth.selectGender")}
                       status={touched.gender && errors.gender ? "error" : undefined}
                     />
                   </FormField>
@@ -230,13 +237,13 @@ export default function SignupPage() {
 
                 {/* Bio */}
                 <Col xs={24}>
-                  <FormField label="Bio (optional)">
+                  <FormField label={t("auth.bio")}>
                     <UIInput.TextArea
                       name="bio"
                       value={values.bio}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      placeholder="Tell us about yourself..."
+                      placeholder={t("auth.bioPlaceholder")}
                       autoSize={{ minRows: 3, maxRows: 5 }}
                     />
                   </FormField>
@@ -244,14 +251,14 @@ export default function SignupPage() {
 
                 {/* Password */}
                 <Col xs={24} md={12}>
-                  <FormField label="Password" error={errors.password} touched={touched.password}>
+                  <FormField label={t("auth.password")} error={errors.password} touched={touched.password}>
                     <UIInput.Password
                       name="password"
                       value={values.password}
                       onChange={handleChange}
                       onBlur={handleBlur}
                       prefix={<LockOutlined style={{ color: designTokens.colorTextTertiary }} />}
-                      placeholder="••••••••"
+                      placeholder={t("auth.passwordPlaceholder")}
                       status={touched.password && errors.password ? "error" : undefined}
                       autoComplete="new-password"
                     />
@@ -260,14 +267,14 @@ export default function SignupPage() {
 
                 {/* Repeat password */}
                 <Col xs={24} md={12}>
-                  <FormField label="Repeat password" error={errors.passwordRepeat} touched={touched.passwordRepeat}>
+                  <FormField label={t("auth.repeatPassword")} error={errors.passwordRepeat} touched={touched.passwordRepeat}>
                     <UIInput.Password
                       name="passwordRepeat"
                       value={values.passwordRepeat}
                       onChange={handleChange}
                       onBlur={handleBlur}
                       prefix={<LockOutlined style={{ color: designTokens.colorTextTertiary }} />}
-                      placeholder="••••••••"
+                      placeholder={t("auth.passwordPlaceholder")}
                       status={touched.passwordRepeat && errors.passwordRepeat ? "error" : undefined}
                       autoComplete="new-password"
                     />
@@ -284,21 +291,21 @@ export default function SignupPage() {
                     size="large"
                     style={{ marginTop: designTokens.spacingSm, height: 48 }}
                   >
-                    Create account
+                    {t("auth.createAccount")}
                   </Button>
                 </Col>
 
                 <Col xs={24}>
                   <UIDivider>
                     <Typography.Text type="secondary" style={{ fontSize: designTokens.fontSizeXs }}>
-                      OR
+                      {t("common.or")}
                     </Typography.Text>
                   </UIDivider>
 
                   <Typography.Paragraph style={{ margin: 0, textAlign: "center" }}>
-                    Already have an account?{" "}
+                    {t("auth.alreadyHaveAccount")}{" "}
                     <Link to={getLocalizedPath("/login")} style={{ fontWeight: 500 }}>
-                      Sign in
+                      {t("common.signIn")}
                     </Link>
                   </Typography.Paragraph>
                 </Col>

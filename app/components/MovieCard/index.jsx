@@ -3,7 +3,7 @@ import { CalendarOutlined, StarOutlined } from "@ant-design/icons";
 import { Link } from "react-router";
 import { getTmdbImageUrl } from "../../services/api/tmdbClient";
 import { UICard } from "../UIKit";
-import { useLocalizedPath } from "../../i18n/hooks";
+import { useLocalizedPath, useTranslation } from "../../i18n/hooks";
 import "./movieCard.css";
 
 const { Text, Title } = Typography;
@@ -13,21 +13,23 @@ const { Text, Title } = Typography;
  */
 export function MovieCard({ movie, type = "movies" }) {
   const { getLocalizedPath } = useLocalizedPath();
+  const { t } = useTranslation();
   // Determine the route based on type (type can be "movies" or "tv")
   const detailRoute = getLocalizedPath(type === "movies" ? `/movie/${movie.id}` : `/tv/${movie.id}`);
 
   // Extract year from release_date or first_air_date
   const releaseDate = movie.release_date || movie.first_air_date || "";
-  const year = releaseDate ? new Date(releaseDate).getFullYear() : "N/A";
+  const year = releaseDate ? new Date(releaseDate).getFullYear() : t("common.na");
 
   // Get poster image URL (fallback to placeholder)
+  const noPosterText = encodeURIComponent(t("detail.noPoster"));
   const posterPath = movie.poster_path
     ? getTmdbImageUrl(movie.poster_path, "w500")
-    : "https://via.placeholder.com/500x750?text=No+Poster";
+    : `https://via.placeholder.com/500x750?text=${noPosterText}`;
 
   // Calculate rating out of 10 (TMDB returns out of 10)
   const rating = movie.vote_average ? (movie.vote_average / 10) * 5 : 0;
-  const ratingValue = movie.vote_average?.toFixed(1) || "N/A";
+  const ratingValue = movie.vote_average?.toFixed(1) || t("common.na");
 
   return (
     <Link to={detailRoute} className="movie-card-link">
