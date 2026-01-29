@@ -2,6 +2,38 @@
    Trending Slider Styles
    ───────────────────────────────────────────────────────────── */
 
+/* Render / entrance animations (like Movie Detail hero) */
+@keyframes trendingFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trendingFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trendingZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .trending-slider-wrapper {
   width: calc(100% + 2 * var(--spacing-md));
   max-width: 100vw;
@@ -10,6 +42,7 @@
   margin-bottom: var(--spacing-2xl);
   padding: 0 var(--spacing-md);
   box-sizing: border-box;
+  animation: trendingFadeIn 0.5s ease-out;
 }
 
 @media (max-width: 768px) {
@@ -27,6 +60,8 @@
   margin-bottom: var(--spacing-lg);
   flex-wrap: wrap;
   gap: var(--spacing-md);
+  will-change: transform, opacity;
+  animation: trendingFadeInUp 0.5s ease-out 0.1s both;
 }
 
 .trending-slider-title {
@@ -44,6 +79,8 @@
 .trending-slider-carousel {
   border-radius: var(--radius-lg);
   overflow: hidden;
+  will-change: transform, opacity;
+  animation: trendingZoomIn 0.6s ease-out 0.25s both;
 }
 
 .trending-slider-carousel .slick-dots {
