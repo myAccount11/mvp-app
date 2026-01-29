@@ -506,18 +506,20 @@ export default function MovieDetail() {
             )}
 
             {/* Iframe Player Section */}
-            {kinopoiskId && (
-                <div className="movie-detail-storyline">
-                  <div className="movie-detail-iframe-wrapper">
+            <div className="movie-detail-storyline">
+              <div className="movie-detail-iframe-wrapper">
+                {kinopoiskId ? (
                     <iframe
                         src={getIframeUrl(kinopoiskId)}
                         allowFullScreen
                         className="movie-detail-iframe"
                         title={`${title} - Player`}
                     />
-                  </div>
-                </div>
-            )}
+                ) : (
+                    <div className="movie-detail-iframe-skeleton" aria-hidden />
+                )}
+              </div>
+            </div>
 
             {/* Cast Section */}
             <div className="movie-detail-cast-section movie-detail-page-animate-section movie-detail-page-animate-delay-1">
