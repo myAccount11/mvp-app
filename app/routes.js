@@ -38,6 +38,9 @@ export default [
     route("tv/top-rated", "routes/tv.top-rated.jsx"),
     route("tv/:id", "routes/tv.$id.jsx"),
     
+    // Watch together room (join via link)
+    route("room/:code", "routes/room.$code.jsx"),
+    
     // Other routes
     route("about", "routes/about.jsx"),
     route("about/company", "routes/about.company.jsx"),

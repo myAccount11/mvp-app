@@ -1,0 +1,67 @@
+.watch-room-page-active {
+  background: #0a0e27;
+}
+
+.watch-room {
+  min-height: 100vh;
+  padding: 24px;
+  color: #fff;
+  background: #0a0e27;
+}
+
+.watch-room--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.watch-room-header {
+  max-width: 1000px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.watch-room-back {
+  color: #a1a1aa;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+}
+
+.watch-room-back:hover {
+  color: #fff;
+}
+
+.watch-room-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.watch-room-title {
+  color: #fff !important;
+  margin: 0 !important;
+}
+
+.watch-room-code {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.watch-room-main {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.watch-room .ant-spin-lg .ant-spin-dot {
+  font-size: 48px;
+}
+
+.watch-room .ant-spin-dot-item {
+  background-color: #6366f1;
+}

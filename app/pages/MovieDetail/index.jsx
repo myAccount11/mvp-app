@@ -2,6 +2,9 @@ import { useParams, Link, useLocation } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { Row, Col, Typography, Rate, Tag, Space, Divider, Button, Avatar } from "antd";
 import { useTranslation } from "../../i18n/hooks";
+import { useAppSelector } from "../../store/hooks";
+import { selectIsAuthenticated } from "../../store/slices/authSlice";
+import { CreateRoomButton } from "../../features/room/CreateRoomButton";
 import {
   CalendarOutlined,
   ClockCircleOutlined,
@@ -34,8 +37,9 @@ import "./movieDetail.css";
 const { Title, Text, Paragraph } = Typography;
 
 export default function MovieDetail() {
-  const { id } = useParams();
+  const { id, locale } = useParams();
   const location = useLocation();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const itemId = parseInt(id, 10);
   const hasScrapedRef = useRef(false);
   const [kinopoiskId, setKinopoiskId] = useState(null);
@@ -388,6 +392,16 @@ export default function MovieDetail() {
               >
                 {t("detail.watchTrailer")}
               </Button>
+              {isAuthenticated && (
+                <CreateRoomButton
+                  mediaType={isTV ? "tv" : "movie"}
+                  tmdbId={itemId}
+                  kinopoiskId={kinopoiskId}
+                  title={title}
+                  frontendBaseUrl={typeof window !== "undefined" && locale ? `${window.location.origin}/${locale}` : undefined}
+                  className="movie-detail-action-btn"
+                />
+              )}
               <Button
                 block
                 size="large"

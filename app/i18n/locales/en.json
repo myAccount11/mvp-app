@@ -271,5 +271,24 @@
       "titleAZ": "Title (A-Z)",
       "titleZA": "Title (Z-A)"
     }
+  },
+  "room": {
+    "createRoom": "Create Room",
+    "inviteTitle": "Invite others",
+    "inviteHint": "Share this link so others can watch in sync:",
+    "copyLink": "Copy link",
+    "copied": "Link copied to clipboard",
+    "copyFailed": "Failed to copy",
+    "createFailed": "Failed to create room",
+    "syncFailed": "Failed to sync",
+    "invalidMedia": "Missing media info",
+    "playBroadcast": "Play (broadcast)",
+    "pauseBroadcast": "Pause (broadcast)",
+    "seekToSync": "Seek & sync",
+    "seekToSeconds": "Seek to (s)",
+    "roomNotFound": "Room not found or expired.",
+    "goHome": "Go home",
+    "back": "Back",
+    "roomCode": "Room: {{code}}"
   }
 }
